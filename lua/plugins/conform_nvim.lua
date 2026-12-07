@@ -32,8 +32,13 @@ conform_nvim.config = function()
             -- JSON 및 JSONC 파일: prettierd 우선, 없으면 prettier
             json = { "prettierd", "prettier", stop_after_first = true },
             jsonc = { "prettierd", "prettier", stop_after_first = true },
-            -- "_" 파일 타입: 별도의 포매터가 없는 파일에 대해 trim_whitespace 실행
-            ["_"] = { "trim_whitespace" },
+            -- "_" 파일 타입: 별도의 포매터가 없는 파일에 대해 trim_whitespace 실행 (diff, 바이너리 제외)
+            ["_"] = function(bufnr)
+                if vim.bo[bufnr].filetype == "diff" or vim.bo[bufnr].binary then
+                    return {}
+                end
+                return { "trim_whitespace" }
+            end,
             -- 추가: bash 파일에 shfmt 사용
             bash = { "shfmt" },
             -- 추가: zsh 파일에 shfmt 사용

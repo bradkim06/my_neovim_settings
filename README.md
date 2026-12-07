@@ -45,7 +45,7 @@ nvim   # 첫 실행 시 lazy.nvim과 플러그인, Mason이 LSP 서버를 자동
 |---|---|
 | LSP | nvim-lspconfig + mason: `clangd`, `pyright`, `lua_ls`, `jsonls`, `marksman`, `neocmake`, `vimls`, `arduino_language_server` |
 | 자동완성 | nvim-cmp + LuaSnip + lspkind, cmdline(`/`, `:`) 완성 |
-| 포맷 | conform.nvim, **저장 시 자동 포맷** (포매터 없으면 LSP로 fallback) |
+| 포맷 | conform.nvim, **저장 시 자동 포맷** (설정된 포매터, 없으면 줄 끝 공백 제거. diff·바이너리 파일 제외) |
 | 린트 | nvim-lint, 파일 열기/저장 시 실행 |
 | 문법 | nvim-treesitter (master) + textobjects |
 | 검색 | telescope.nvim (바이너리 파일은 미리보기 생략) |
