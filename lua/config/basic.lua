@@ -20,18 +20,12 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
 -----------------------------------------------------------
 local set = vim.opt
 
-set.modifiable = true
-
 -- 일반 동작 관련 설정
-set.hidden = true -- 수정한 버퍼를 저장하지 않고 숨길 수 있음
-set.encoding = "utf-8" -- 내부 인코딩
 set.fileencodings = "ucs-bom,utf-8,cp949,latin1" -- 읽기 시 시도할 인코딩 (Windows 한글 파일 cp949 지원)
 set.clipboard = "unnamedplus" -- 시스템 클립보드 사용
 set.cursorline = true -- 현재 커서 줄 강조
 
 -- 검색 관련 설정
-set.incsearch = true -- 검색 시 실시간 하이라이트
-set.hlsearch = true -- 검색 결과 하이라이트
 set.ignorecase = true -- 대소문자 무시 검색
 set.smartcase = true -- 대소문자 섞여 있으면 구분
 
@@ -40,7 +34,6 @@ set.number = true -- 행 번호 표시
 set.ruler = false -- 상태 표시줄의 ruler 비활성화
 
 -- 파일 탐색 및 버퍼 관련 옵션
-set.wildmode = "full" -- 명령행 완성 모드 개선
 set.wildignorecase = true -- 파일명 완성 시 대소문자 무시
 
 -- 탭 및 들여쓰기 관련 설정
@@ -64,9 +57,7 @@ set.undofile = true -- 언두 파일 활성화
 -- 코드 포매팅 관련
 set.nrformats = "" -- 모든 숫자를 10진법으로 처리 (선행 0 무시)
 set.textwidth = 80 -- 자동 줄바꿈 기준 길이 80자
-if set.colorcolumn then -- 수직 컬럼 표시 (80자 위치)
-    set.colorcolumn = "80"
-end
+set.colorcolumn = "80" -- 수직 컬럼 표시 (80자 위치)
 
 -----------------------------------------------------------
 -- 3. Python 인터프리터 설정
@@ -129,67 +120,45 @@ if os.getenv("TMUX") == nil and os.getenv("TERM_PROGRAM") ~= "Apple_Terminal" th
 end
 
 -- Neovim 터미널 색상 설정
-if vim.fn.has("nvim") == 1 then
-    -- Neovim 내장 터미널 색상 지정 (각 색상은 필요에 따라 커스터마이징 가능)
-    vim.g.terminal_color_0 = "#4e4e4e"
-    vim.g.terminal_color_1 = "#d68787"
-    vim.g.terminal_color_2 = "#5f865f"
-    vim.g.terminal_color_3 = "#d8af5f"
-    vim.g.terminal_color_4 = "#85add4"
-    vim.g.terminal_color_5 = "#d7afaf"
-    vim.g.terminal_color_6 = "#87afaf"
-    vim.g.terminal_color_7 = "#d0d0d0"
-    vim.g.terminal_color_8 = "#626262"
-    vim.g.terminal_color_9 = "#d75f87"
-    vim.g.terminal_color_10 = "#87af87"
-    vim.g.terminal_color_11 = "#ffd787"
-    vim.g.terminal_color_12 = "#add4fb"
-    vim.g.terminal_color_13 = "#ffafaf"
-    vim.g.terminal_color_14 = "#87d7d7"
-    vim.g.terminal_color_15 = "#e4e4e4"
+-- Neovim 내장 터미널 색상 지정 (각 색상은 필요에 따라 커스터마이징 가능)
+vim.g.terminal_color_0 = "#4e4e4e"
+vim.g.terminal_color_1 = "#d68787"
+vim.g.terminal_color_2 = "#5f865f"
+vim.g.terminal_color_3 = "#d8af5f"
+vim.g.terminal_color_4 = "#85add4"
+vim.g.terminal_color_5 = "#d7afaf"
+vim.g.terminal_color_6 = "#87afaf"
+vim.g.terminal_color_7 = "#d0d0d0"
+vim.g.terminal_color_8 = "#626262"
+vim.g.terminal_color_9 = "#d75f87"
+vim.g.terminal_color_10 = "#87af87"
+vim.g.terminal_color_11 = "#ffd787"
+vim.g.terminal_color_12 = "#add4fb"
+vim.g.terminal_color_13 = "#ffafaf"
+vim.g.terminal_color_14 = "#87d7d7"
+vim.g.terminal_color_15 = "#e4e4e4"
 
-    -- 채움 문자(fillchars) 설정 : 수직 분할선 및 폴드라인 스타일
-    vim.o.fillchars = "vert:|,fold:-"
+-- 채움 문자(fillchars) 설정 : 수직 분할선 및 폴드라인 스타일
+vim.o.fillchars = "vert:|,fold:-"
 
-    -- 파일 열 때 마지막 커서 위치 복원
-    local cursor_group = vim.api.nvim_create_augroup("RestoreCursor", { clear = true })
-    vim.api.nvim_create_autocmd("BufReadPost", {
-        group = cursor_group,
-        pattern = "*",
-        callback = function(event)
-            -- 커밋 메시지 등은 항상 첫 줄에서 시작
-            local ignore_ft = { gitcommit = true, gitrebase = true, svn = true, hgcommit = true }
-            if ignore_ft[vim.bo[event.buf].filetype] or vim.bo[event.buf].buftype ~= "" then
-                return
-            end
-            local mark = vim.api.nvim_buf_get_mark(0, '"')
-            local lcount = vim.api.nvim_buf_line_count(0)
-            if mark[1] > 0 and mark[1] <= lcount then
-                vim.cmd('normal! g`"')
-            end
-        end,
-    })
-else
-    -- Vim (Neovim 이외)에서 사용할 터미널 ANSI 색상 설정
-    vim.g.terminal_ansi_colors = {
-        "#4e4e4e",
-        "#d68787",
-        "#5f865f",
-        "#d8af5f",
-        "#85add4",
-        "#d7afaf",
-        "#87afaf",
-        "#d0d0d0",
-        "#626262",
-        "#d75f87",
-        "#87af87",
-        "#ffd787",
-        "#add4fb",
-        "#ffafaf",
-        "#87d7d7",
-        "#e4e4e4",
-    }
-end
+-- 파일 열 때 마지막 커서 위치 복원
+local cursor_group = vim.api.nvim_create_augroup("RestoreCursor", { clear = true })
+vim.api.nvim_create_autocmd("BufReadPost", {
+    group = cursor_group,
+    pattern = "*",
+    callback = function(event)
+        -- 커밋 메시지 등은 항상 첫 줄에서 시작
+        local ignore_ft = { gitcommit = true, gitrebase = true, svn = true, hgcommit = true }
+        if ignore_ft[vim.bo[event.buf].filetype] or vim.bo[event.buf].buftype ~= "" then
+            return
+        end
+        local mark = vim.api.nvim_buf_get_mark(0, '"')
+        local lcount = vim.api.nvim_buf_line_count(0)
+        if mark[1] > 0 and mark[1] <= lcount then
+            vim.cmd('normal! g`"')
+        end
+    end,
+})
 
 -----------------------------------------------------------
 -- 6. 기타 유틸리티 매핑 및 함수
