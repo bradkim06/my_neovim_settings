@@ -125,7 +125,7 @@ function M.config()
     vim.keymap.set(
         "n",
         "<leader>g",
-        "<cmd>Telescope find_files find_command=fd,--unrestricted<cr>",
+        "<cmd>Telescope find_files find_command=fd,--type,f,--unrestricted<cr>",
         map_opts("Telescope: find files (unrestricted)")
     )
 
