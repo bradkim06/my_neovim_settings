@@ -45,17 +45,6 @@ vim.keymap.set("n", "<S-Tab>", ":bprevious<CR>", opts)
 -- [유지] 유용한 편집 매핑
 vim.keymap.set("n", "<C-a>", "ggVG", opts) -- 전체 선택
 
--- [유지] Visual 모드에서 선택 영역 검색
-local function set_search_pattern()
-    local temp = vim.fn.getreg("s")
-    vim.cmd('norm! gv"sy')
-    vim.fn.setreg("/", "\\V" .. vim.fn.substitute(vim.fn.escape(vim.fn.getreg("s"), "/\\"), "\\n", "\\\\n", "g"))
-    vim.fn.setreg("s", temp)
-end
-_G.SetSearchPattern = set_search_pattern
-vim.keymap.set("x", "*", [[:<C-u>lua _G.SetSearchPattern()<CR>/<C-R>=@/<CR><CR>]], opts)
-vim.keymap.set("x", "#", [[:<C-u>lua _G.SetSearchPattern()<CR>?<CR>]], opts) -- 역방향 검색
-
 -----------------------------------------------------------
 -- 3. 유틸리티 함수 및 매핑
 -----------------------------------------------------------

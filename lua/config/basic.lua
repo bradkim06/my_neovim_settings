@@ -118,24 +118,6 @@ vim.keymap.set("n", "<S-Tab>", ":bprevious<CR>", opts) -- 이전 버퍼
 -- 전체 선택 (Visual 모드)
 vim.keymap.set("n", "<C-a>", "ggVG", opts)
 
--- [4.4] 시각적 선택 영역 검색 설정
--- 선택 영역을 검색 패턴으로 설정하는 함수 (글로벌 함수로 등록)
-local function set_search_pattern()
-    -- 현재 's' 레지스터 값을 임시 저장
-    local temp = vim.fn.getreg("s")
-    -- 선택 영역을 's' 레지스터에 복사
-    vim.cmd('norm! gv"sy')
-    -- 's' 레지스터 값을 검색 패턴으로 설정 (특수문자 및 개행 문자 이스케이프)
-    vim.fn.setreg("/", "\\V" .. vim.fn.substitute(vim.fn.escape(vim.fn.getreg("s"), "/\\"), "\\n", "\\\\n", "g"))
-    -- 원래 's' 레지스터 값 복원
-    vim.fn.setreg("s", temp)
-end
-_G.SetSearchPattern = set_search_pattern -- _G에 등록하여 keymap에서 사용
-
--- Visual 모드에서 * 와 # 키를 사용해 선택 영역 검색 실행
-vim.keymap.set("x", "*", [[:<C-u>lua _G.SetSearchPattern()<CR>/<C-R>=@/<CR><CR>]], opts)
-vim.keymap.set("x", "#", [[:<C-u>lua _G.SetSearchPattern()<CR>?<CR>]], opts) -- 역방향 검색
-
 -----------------------------------------------------------
 -- 5. 컬러 및 터미널 설정
 -----------------------------------------------------------
