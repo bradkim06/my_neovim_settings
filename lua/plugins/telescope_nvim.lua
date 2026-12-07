@@ -80,6 +80,8 @@ function M.config()
             find_files = {
                 find_command = {
                     "fd",
+                    "--type",
+                    "f",
                     "--hidden",
                     "--exclude",
                     ".cache",
