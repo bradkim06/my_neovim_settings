@@ -21,12 +21,16 @@ else
     -- 1. 파일 줄바꿈 포맷: Unix 우선, DOS 자동 인식
     vim.opt.fileformats = { "unix", "dos" }
 
-    -- 2. 저장 시 화면에 남아있는 ^M(\r) 자동 제거 (커서 위치 유지)
+    -- 2. 저장 시 줄 끝에 남아있는 ^M(\r) 자동 제거 (커서 위치 유지)
     vim.api.nvim_create_autocmd("BufWritePre", {
+        group = vim.api.nvim_create_augroup("StripCR", { clear = true }),
         pattern = "*",
-        callback = function()
+        callback = function(args)
+            if vim.bo[args.buf].binary then
+                return
+            end
             local view = vim.fn.winsaveview()
-            vim.cmd([[silent! %s/\r//g]])
+            vim.cmd([[silent! %s/\r$//e]])
             vim.fn.winrestview(view)
         end,
     })
