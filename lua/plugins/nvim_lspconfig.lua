@@ -116,12 +116,16 @@ nvim_lspconfig.config = function()
         root_dir = root_with({ ".git" }, true),
     })
 
+    -- marksman
+    enable_with("marksman", { filetypes = { "markdown" } })
+
     -- 나머지 서버: 공통 옵션
     local custom = {
         clangd = true,
         neocmake = true,
         pyright = true,
         arduino_language_server = true,
+        marksman = true,
     }
     for _, server in ipairs(servers) do
         if not custom[server] then
