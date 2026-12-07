@@ -5,7 +5,7 @@ local nvim_lspconfig = {
     "neovim/nvim-lspconfig",
     event = "VeryLazy",
     dependencies = {
-        "hrsh7th/nvim-cmp",
+        "hrsh7th/cmp-nvim-lsp",
         { "williamboman/mason.nvim", lazy = false, opts = {} },
         "williamboman/mason-lspconfig.nvim",
     },

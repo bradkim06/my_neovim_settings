@@ -3,10 +3,9 @@
 -----------------------------------------------------------
 local M = {
     "hrsh7th/nvim-cmp",
-    event = { "InsertEnter" }, -- 입력 모드 진입 시 로드
+    event = { "InsertEnter", "CmdlineEnter" }, -- 입력 모드 또는 명령줄 진입 시 로드
 
     dependencies = {
-        "neovim/nvim-lspconfig",
         "hrsh7th/cmp-nvim-lsp",
         "hrsh7th/cmp-buffer",
         "hrsh7th/cmp-path",
