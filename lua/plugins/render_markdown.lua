@@ -53,7 +53,9 @@ end
 local function toggle_preview()
     for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
         if vim.w[win].markdown_preview then
-            vim.api.nvim_win_close(win, false)
+            local buf = vim.api.nvim_win_get_buf(win)
+            vim.w[win].markdown_preview = nil
+            vim.api.nvim_buf_delete(buf, {})
             return
         end
     end
