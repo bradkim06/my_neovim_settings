@@ -213,8 +213,8 @@ end
 -- 6. 기타 유틸리티 매핑 및 함수
 -----------------------------------------------------------
 -- [6.1] 날짜/시간 입력 매핑 (입력 모드)
-vim.keymap.set("i", "<F5>", '<C-R>=os.date("%Y-%m-%d")<cr>', {}) -- 현재 날짜 (YYYY-MM-DD)
-vim.keymap.set("i", "<F6>", '<C-R>=os.date("%Y-%m-%dT%H:%M:%S")<cr>', {}) -- 현재 날짜 및 시간 (ISO 8601)
+vim.keymap.set("i", "<F5>", '<C-R>=strftime("%Y-%m-%d")<cr>', {}) -- 현재 날짜 (YYYY-MM-DD)
+vim.keymap.set("i", "<F6>", '<C-R>=strftime("%Y-%m-%dT%H:%M:%S")<cr>', {}) -- 현재 날짜 및 시간 (ISO 8601)
 
 -- [6.2] 현재 파일 이름 변경 함수
 local function rename_file()

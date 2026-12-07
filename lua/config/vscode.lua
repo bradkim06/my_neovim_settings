@@ -60,8 +60,8 @@ vim.keymap.set("x", "#", [[:<C-u>lua _G.SetSearchPattern()<CR>?<CR>]], opts) -- 
 -- 3. 유틸리티 함수 및 매핑
 -----------------------------------------------------------
 -- [유지] 날짜/시간 입력
-vim.keymap.set("i", "<F5>", '<C-R>=os.date("%Y-%m-%d")<cr>', {})
-vim.keymap.set("i", "<F6>", '<C-R>=os.date("%Y-%m-%dT%H:%M:%S")<cr>', {})
+vim.keymap.set("i", "<F5>", '<C-R>=strftime("%Y-%m-%d")<cr>', {})
+vim.keymap.set("i", "<F6>", '<C-R>=strftime("%Y-%m-%dT%H:%M:%S")<cr>', {})
 
 -- [수정 권장] 파일 이름 변경
 -- 기존 방식은 VSCode의 파일 탐색기와 연동되지 않을 수 있습니다.
