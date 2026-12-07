@@ -87,7 +87,6 @@ nvim_lspconfig.config = function()
 
     -- neocmake
     enable_with("neocmake", {
-        cmd = { "neocmakelsp", "--stdio" },
         filetypes = { "cmake" },
         root_dir = root_with({ ".git" }, true),
         single_file_support = true,
