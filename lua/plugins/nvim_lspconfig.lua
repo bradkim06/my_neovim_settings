@@ -56,6 +56,7 @@ nvim_lspconfig.config = function()
 
     require("mason-lspconfig").setup({
         ensure_installed = servers,
+        automatic_enable = false,
     })
 
     ----------------------------------------------------------------
