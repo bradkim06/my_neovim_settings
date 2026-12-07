@@ -99,17 +99,13 @@ function M.config()
     -- 4. 사용자 정의 명령어: :Grep <word>
     -----------------------------------------------------------
     -- - 입력한 <word>를 telescope.builtin.grep_string()으로 검색
-    -- - 50ms 뒤 해당 단어를 커서 위치에 삽입
-    -- 예) :Grep foo => foo 검색 + 편집에 foo 삽입
+    -- 예) :Grep foo => foo 검색
     -----------------------------------------------------------
     vim.api.nvim_create_user_command("Grep", function(opts)
         require("telescope.builtin").grep_string({
             search = opts.fargs[1],
             file_ignore_patterns = { ".git/" },
         })
-        vim.defer_fn(function()
-            vim.api.nvim_put({ opts.fargs[1] .. " " }, "c", true, true)
-        end, 50)
     end, { nargs = 1 })
 
     -----------------------------------------------------------
