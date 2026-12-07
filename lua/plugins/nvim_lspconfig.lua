@@ -6,7 +6,7 @@ local nvim_lspconfig = {
     event = "VeryLazy",
     dependencies = {
         "hrsh7th/nvim-cmp",
-        "williamboman/mason.nvim",
+        { "williamboman/mason.nvim", lazy = false, opts = {} },
         "williamboman/mason-lspconfig.nvim",
     },
 }
@@ -52,8 +52,6 @@ nvim_lspconfig.config = function()
     ----------------------------------------------------------------
     -- mason (설치만 책임)
     ----------------------------------------------------------------
-    require("mason").setup()
-
     require("mason-lspconfig").setup({
         ensure_installed = servers,
         automatic_enable = false,

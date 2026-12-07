@@ -34,7 +34,7 @@ nvim   # 첫 실행 시 lazy.nvim과 플러그인, Mason이 LSP 서버를 자동
 | 검색 (Telescope) | `fd`, `ripgrep`, `file` |
 | Git | `lazygit` |
 | 포매터 (conform) | `clang-format`, `cmake-format`, `shfmt`, `stylua`, `ruff`, `prettier`, `prettierd` |
-| 린터 (nvim-lint) | `clang-tidy`, `cmakelint`, `markdownlint` |
+| 린터 (nvim-lint) | `clang-tidy`, `cmake-lint`, `markdownlint` |
 | Markdown 브라우저 미리보기 | `node`, `yarn` |
 | Arduino LSP | `arduino-cli` (`~/.config/arduino-cli/arduino-cli.yaml`) |
 | Python provider | `python3` (+ `pynvim`) |

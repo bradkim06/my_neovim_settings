@@ -8,10 +8,10 @@ local nvim_lint = {
         -- 1. 파일 유형별 린터 설정
         -------------------------------------------------------
         -- 각 파일 유형에 대해 사용할 린터를 지정합니다.
-        -- 예: C 파일은 clangtidy, CMake 파일은 cmakelint, Markdown 파일은 markdownlint 사용
+        -- 예: C 파일은 clangtidy, CMake 파일은 cmake_lint, Markdown 파일은 markdownlint 사용
         require("lint").linters_by_ft = {
             c = { "clangtidy" },
-            cmake = { "cmakelint" },
+            cmake = { "cmake_lint" },
             markdown = { "markdownlint" },
         }
 
