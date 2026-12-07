@@ -34,9 +34,6 @@ nvim_lspconfig.config = function()
     ----------------------------------------------------------------
     local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
-    -- arduino 파일타입 추가
-    vim.filetype.add({ extension = { ino = "arduino" } })
-
     -- bufnr 기반 루트 탐색 헬퍼
     local function root_with(markers, fallback_to_cwd)
         return function(bufnr, on_dir)
@@ -80,14 +77,12 @@ nvim_lspconfig.config = function()
         },
         filetypes = { "c", "cpp" }, -- .cc/.cxx 등은 cpp filetype으로 인식됨
         root_dir = root_with({ ".clangd", ".git" }, true),
-        single_file_support = true,
     })
 
     -- neocmake
     enable_with("neocmake", {
         filetypes = { "cmake" },
         root_dir = root_with({ ".git" }, true),
-        single_file_support = true,
         init_options = { format = { enable = true } },
     })
 
@@ -119,7 +114,6 @@ nvim_lspconfig.config = function()
         },
         filetypes = { "arduino" },
         root_dir = root_with({ ".git" }, true),
-        single_file_support = true,
     })
 
     -- 나머지 서버: 공통 옵션
@@ -139,10 +133,9 @@ nvim_lspconfig.config = function()
     -- 진단 UI
     ----------------------------------------------------------------
     vim.diagnostic.config({
-        virtual_text = false,
         severity_sort = true,
         underline = false,
-        float = { border = "rounded", source = true },
+        float = { source = true },
     })
 
     ----------------------------------------------------------------
