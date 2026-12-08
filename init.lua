@@ -57,7 +57,9 @@ else
                 "-NoProfile",
                 "-NoLogo",
                 "-Command",
-                '[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; [Console]::Out.Write((Get-Clipboard -Raw) -replace "`r", "")',
+                -- Write 인자를 괄호로 한 번 더 묶음. 안 묶으면 쉼표 때문에 인자 두 개로 해석되어
+                -- 클립보드 텍스트가 서식 문자열이 됨 ({ } 가 있으면 붙여넣기 실패, {0} 은 사라짐)
+                '[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; [Console]::Out.Write(((Get-Clipboard -Raw) -replace "`r", ""))',
             }
             vim.g.clipboard = {
                 name = "WslClipboard",
