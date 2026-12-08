@@ -89,9 +89,8 @@ function M.config()
                     -- 반복문
                     ["al"] = "@loop.outer",
                     ["il"] = "@loop.inner",
-                    -- 일반 문장
+                    -- 일반 문장 (@statement.inner는 어느 언어에도 없어 is는 Vim 기본 문장 객체)
                     ["as"] = "@statement.outer",
-                    ["is"] = "@statement.inner",
                     -- 블록(중괄호, 들여쓰기)
                     ["ab"] = "@block.outer",
                     ["ib"] = "@block.inner",
