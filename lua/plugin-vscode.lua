@@ -37,4 +37,7 @@ require("lazy").setup({
 }, {
     -- 터미널용 lazy-lock.json을 덮어쓰지 않도록 VSCode용 lock 파일을 따로 사용
     lockfile = vim.fn.stdpath("config") .. "/lazy-lock-vscode.json",
+    -- 플러그인 폴더도 따로 씀: 같은 폴더면 VSCode에서 :Lazy clean 할 때 터미널에서만 쓰는
+    -- 플러그인이 지워지고, :Lazy update는 터미널 플러그인을 VSCode lock 버전으로 바꿈
+    root = vim.fn.stdpath("data") .. "/lazy-vscode",
 })
