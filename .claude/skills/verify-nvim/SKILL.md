@@ -135,7 +135,7 @@ $V stop $RUN
 .claude/skills/verify-nvim/bin/smoke
 ```
 
-`smoke` starts one instance and runs the core check of every feature file in it, plus regression checks with no feature file yet: options in the second command-line file, cursor restore and its commit-message exception, no auto-wrap of python code, and the WSL paste command (run on a literal, never on the clipboard). It prints one PASS or FAIL line per check and exits 1 on any FAIL, with a screen for each failure in the evidence dir. A full run takes about 40 s. Run it before you report a config change. When you add or change a recipe, change its check in `bin/smoke` too.
+`smoke` starts one instance and runs the core check of every feature file in it, plus regression checks with no feature file yet: options in the second command-line file, cursor restore and its commit-message exception, no auto-wrap of python code, Vim syntax instead of treesitter for files with a line over 10,000 bytes, and the WSL paste command (run on a literal, never on the clipboard). It prints one PASS or FAIL line per check and exits 1 on any FAIL, with a screen for each failure in the evidence dir. A full run takes about 40 s. Run it before you report a config change. When you add or change a recipe, change its check in `bin/smoke` too.
 
 ## Feature map
 

@@ -114,6 +114,14 @@ k Escape
 check wrap-code "return vim.api.nvim_buf_line_count(0) == $n0 + 1" 10 'return vim.inspect(vim.api.nvim_buf_get_lines(0, -3, -1, false))'
 ex "e!"
 check wrap-code-restore 'return not vim.bo.modified'
+
+# nvim_treesitter.lua: a file with a line over 10,000 bytes gets Vim syntax, not treesitter
+# (long.lua covers the Lua ftplugin, which starts treesitter without nvim-treesitter)
+"$V" save "$RUN" mklong -- python3 -c 'n = ",".join(str(i) for i in range(5000)); open("long.lua", "w").write("return {" + n + "}\n"); open("long.json", "w").write("[" + n + "]\n")' >/dev/null
+for f in long.lua long.json; do
+	ex "e $f"
+	check "ts-long-$f" "return vim.fn.expand('%:t') == '$f' and vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()] == nil" 10 'return vim.fn.expand("%:t") .. " ts=" .. tostring(vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()] ~= nil)'
+done
 ex "e notes.md"
 
 # buffers.md (from notes.md, left unmodified by the grep checks)
