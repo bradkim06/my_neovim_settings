@@ -132,7 +132,7 @@ Report the RUN id, the evidence path, and the feature IDs and entry points you d
 $V stop $RUN
 ```
 
-`stop` kills only the run's tmux server, then waits up to 10 s for the TUI client, its `nvim --embed` server and every process that server spawned (LSP servers, linters). It force-kills a process only if it outlives the wait. It then compares shared state with the start snapshot, deletes `scratch/` (work dir, state, config links, sockets), keeps `evidence/`, and lists the evidence files. Stop after every failed attempt too.
+`stop` kills only the run's tmux server, then waits up to 10 s for every process started with the run's `XDG_STATE_HOME`: the TUI client, its `nvim --embed` server, the LSP servers and linters it spawned, and daemons that left its process tree, such as prettierd. It force-kills a process only if it outlives the wait. It then compares shared state with the start snapshot, deletes `scratch/` (work dir, state, config links, sockets), keeps `evidence/`, and lists the evidence files. Stop after every failed attempt too.
 
 `$V list` shows each run as UP, gone with scratch left, or stopped. Stop every run you started that is still UP.
 
