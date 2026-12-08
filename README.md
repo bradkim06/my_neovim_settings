@@ -111,8 +111,8 @@ nvim   # 첫 실행 시 lazy.nvim과 플러그인, Mason이 LSP 서버를 자동
 
 | 키 | 동작 | 비고 |
 |---|---|---|
-| `gd` | 정의로 이동 | Telescope |
-| `grr` | 참조 목록 | Telescope |
+| `gd` | 정의로 이동 | Telescope (결과가 하나면 바로 이동) |
+| `grr` | 참조 목록 | Telescope (결과가 하나면 바로 이동) |
 | `gG` | 워크스페이스 진단 목록 | Telescope |
 | `<leader>rn` | 심볼 이름 변경 | |
 | `K` | Hover 문서 | Neovim 기본 |
