@@ -90,6 +90,22 @@ check grep-command "local p = $picker return p ~= nil and p.prompt_title == 'Fin
 k Escape
 check grep-command-untouched "return vim.bo.filetype == 'markdown' and vim.b.changedtick == $tick and not vim.bo.modified"
 
+# basic.lua RestoreCursor: a reopened file returns to its last line, a commit message starts on line 1
+# (after the grep checks, so COMMIT_EDITMSG stays out of their results)
+"$V" save "$RUN" mkmsg -- sh -c 'printf "subject\n\nbody\n" > COMMIT_EDITMSG' >/dev/null
+ex "e main.c"
+k 5G
+ex "e COMMIT_EDITMSG"
+k 3G
+ex "e notes.md"
+ex "bd main.c"
+ex "bd COMMIT_EDITMSG"
+ex "e main.c"
+check restore-file 'return vim.fn.expand("%:t") == "main.c" and vim.fn.line(".") == 5'
+ex "e COMMIT_EDITMSG"
+check restore-commitmsg 'return vim.bo.filetype == "gitcommit" and vim.fn.line(".") == 1' 10 'return vim.bo.filetype .. " line=" .. vim.fn.line(".")'
+ex "e notes.md"
+
 # buffers.md (from notes.md, left unmodified by the grep checks)
 k o
 t x
