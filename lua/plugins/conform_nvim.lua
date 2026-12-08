@@ -40,8 +40,7 @@ conform_nvim.config = function()
             -- "_" 파일 타입: 별도의 포매터가 없는 파일에 대해 trim_whitespace 실행
             -- (패치와 바이너리 제외. 패치의 공백·CR은 내용의 일부)
             ["_"] = function(bufnr)
-                local patch_ft = { diff = true, gitsendemail = true, dep3patch = true }
-                if patch_ft[vim.bo[bufnr].filetype] or vim.bo[bufnr].binary then
+                if require("config.patch_filetypes")[vim.bo[bufnr].filetype] or vim.bo[bufnr].binary then
                     return {}
                 end
                 return { "trim_whitespace" }
