@@ -48,6 +48,9 @@ conform_nvim.config = function()
         },
 
         formatters = {
+            -- .clang-format이 없는 저장소(벤더 SDK 등)의 C 파일은 그대로 둠
+            -- (기본은 LLVM 스타일 2칸으로 파일 전체를 다시 포맷함)
+            clang_format = { prepend_args = { "--fallback-style=none" } },
             -- prettierd는 --옵션=값 형태만 받음 (띄어 쓰면 값을 두 번째 파일 이름으로 읽고 실패)
             prettierd_jsonc = { inherit = "prettierd", append_args = { "--trailing-comma=none" } },
             prettier_jsonc = { inherit = "prettier", prepend_args = { "--trailing-comma", "none" } },

@@ -21,7 +21,7 @@ Preconditions:
 
 - A run started with `RUN=$($V start main.c)` and a passing doctor.
 
-- **Startup buffer.** Wait with `$V wait $RUN 'for _, c in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do if c.name == "clangd" and c.initialized then return true end end return false' 30`. Then read `$V lua $RUN 'return table.concat(vim.lsp.get_clients({ bufnr = 0, name = "clangd" })[1].config.cmd, " ")'`. It prints `clangd --background-index --clang-tidy --completion-style=detailed --function-arg-placeholders --fallback-style=llvm --header-insertion=never`.
+- **Startup buffer.** Wait with `$V wait $RUN 'for _, c in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do if c.name == "clangd" and c.initialized then return true end end return false' 30`. Then read `$V lua $RUN 'return table.concat(vim.lsp.get_clients({ bufnr = 0, name = "clangd" })[1].config.cmd, " ")'`. It prints `clangd --background-index --clang-tidy --completion-style=detailed --function-arg-placeholders --fallback-style=none --header-insertion=never`.
 - **Definition.** Run `$V keys $RUN 5G0fa` to put the cursor on `add` in line 5, and save `$V screen $RUN lsp-gd-before`. Run `$V keys $RUN g d` and `$V wait $RUN 'return vim.api.nvim_win_get_cursor(0)[1] == 1' 10`. The cursor sits on line 1, column 4, at `add`. Save `$V screen $RUN lsp-gd-after`.
 - **Later buffers.** For each pair `app.py`/`pyright`, `t.lua`/`lua_ls`, `CMakeLists.txt`/`neocmake` and `notes.md`/`marksman`:
   - open the file with `$V keys $RUN :`, `$V type $RUN 'e <file>'` and `$V keys $RUN Enter`;

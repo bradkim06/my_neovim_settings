@@ -72,7 +72,7 @@ nvim_lspconfig.config = function()
             "--clang-tidy",
             "--completion-style=detailed",
             "--function-arg-placeholders",
-            "--fallback-style=llvm",
+            "--fallback-style=none", -- .clang-format이 없으면 포맷하지 않음 (conform과 같게)
             "--header-insertion=never",
         },
         filetypes = { "c", "cpp" }, -- .cc/.cxx 등은 cpp filetype으로 인식됨

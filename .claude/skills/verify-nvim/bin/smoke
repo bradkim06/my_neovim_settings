@@ -198,11 +198,14 @@ W=$("$V" path "$RUN" work)
 crlf_patch='@@ -1,2 +1,2 @@\n one\r\n-two\r\n+TWO\r\n' # a patch of a CRLF file: its CRs must survive
 mail_patch="From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001\nSubject: [PATCH] w\n\n$crlf_patch" # git format-patch: ft=gitsendemail
 "$V" save "$RUN" mkcrlfpatch -- sh -c "printf '$crlf_patch' > crlf.patch; printf '$mail_patch' > mail.patch" >/dev/null
-for pair in "messy.lua:local y = { 1, 2 }\n" "trail.txt:a\n" "x.patch:@@ -1,2 +1,2 @@\n \n-a\n+b\n" "mixed_cr.txt:a\nb\n" "crlf.patch:$crlf_patch" "mail.patch:$mail_patch"; do
+# conform_nvim.lua clang_format --fallback-style=none: a C file is formatted only below a .clang-format
+messy_c='int f(int a){\nreturn a;}\n'
+"$V" save "$RUN" mkmessyc -- sh -c "printf '$messy_c' > messy.c; mkdir -p styled; printf 'IndentWidth: 4\n' > styled/.clang-format; printf '$messy_c' > styled/a.c" >/dev/null
+for pair in "messy.lua:local y = { 1, 2 }\n" "trail.txt:a\n" "x.patch:@@ -1,2 +1,2 @@\n \n-a\n+b\n" "mixed_cr.txt:a\nb\n" "crlf.patch:$crlf_patch" "mail.patch:$mail_patch" "messy.c:$messy_c" "styled/a.c:int f(int a) { return a; }\n"; do
 	f=${pair%%:*}
 	want=${pair#*:}
 	ex "e $f"
-	check "fmt-$f-open" "return vim.fn.expand('%:t') == '$f'"
+	check "fmt-$f-open" "return vim.fn.expand('%:.') == '$f'"
 	m=$("$V" lua "$RUN" 'local m = vim.uv.fs_stat(vim.fn.expand("%:p")).mtime return m.sec .. "." .. m.nsec')
 	ex w
 	check "fmt-$f-written" "local m = vim.uv.fs_stat(vim.fn.expand('%:p')).mtime return m.sec .. '.' .. m.nsec ~= '$m' and not vim.bo.modified"
