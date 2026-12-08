@@ -51,6 +51,8 @@ function M.config()
     end
 
     local luasnip = require("luasnip")
+    -- 글자가 지워진 스니펫(되돌리기, dd 등)은 정리 (안 하면 그 줄에서 <Tab>이 지워진 자리로 점프)
+    luasnip.config.setup({ delete_check_events = "TextChanged" })
 
     -----------------------------------------------------------
     -- 2. nvim-cmp 설정 (기본)

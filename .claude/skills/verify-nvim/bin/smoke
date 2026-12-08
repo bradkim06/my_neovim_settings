@@ -43,6 +43,9 @@ k Tab
 check cmp-tab 'return vim.api.nvim_get_current_line() == "    add"'
 k Enter
 check cmp-confirm 'return vim.api.nvim_get_current_line() == "    add(int a, int b)" and vim.api.nvim_get_mode().mode == "s"'
+# <Tab> inside the snippet moves from "int a" to "int b"
+k Tab
+check cmp-tab-in-snippet 'return vim.api.nvim_get_mode().mode == "s" and vim.api.nvim_win_get_cursor(0)[2] == 15' 10 'return "mode=" .. vim.api.nvim_get_mode().mode .. " col=" .. vim.api.nvim_win_get_cursor(0)[2]'
 k Escape Escape
 # <Tab> away from the snippet just left indents; it used to jump back into the snippet
 k 1G O Tab
@@ -50,6 +53,10 @@ check cmp-tab-outside-snippet 'return vim.fn.line(".") == 1 and vim.api.nvim_get
 k Escape
 k u u u u
 check cmp-restore 'return not vim.bo.modified'
+# the undo removed the snippet's text, so <Tab> at the end of line 5 stays there instead of jumping to the old snippet
+k 5G A Tab
+check cmp-tab-deleted-snippet 'local c = vim.api.nvim_win_get_cursor(0) return c[1] == 5 and c[2] == 21' 10 'local c = vim.api.nvim_win_get_cursor(0) return "row=" .. c[1] .. " col=" .. c[2]'
+k Escape Escape
 k :
 t chec
 check cmp-cmdline 'if not require("cmp").visible() then return false end local t = {} for _, e in ipairs(require("cmp").get_entries()) do t[#t + 1] = e.completion_item.label end return table.concat(t, ",") == "checkpath,checktime,checkhealth"'

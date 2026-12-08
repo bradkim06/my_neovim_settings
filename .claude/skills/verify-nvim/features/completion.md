@@ -7,7 +7,9 @@ In insert mode, nvim-cmp opens a menu as the user types, with LSP candidates fir
 - `cmp-auto` opens the menu after two typed characters, with clangd candidates.
 - `cmp-tab` makes `<Tab>` select the first candidate when several match.
 - `cmp-confirm` makes `<CR>` insert the selected function with argument placeholders.
+- `cmp-tab-in-snippet` makes `<Tab>` inside that snippet select the next placeholder, `int b`.
 - `cmp-tab-outside-snippet` makes `<Tab>` on another line indent, after the user leaves that snippet with `<Esc>`.
+- `cmp-tab-deleted-snippet` makes `<Tab>` stay on a line whose snippet text was removed with `u`, instead of jumping to where the snippet was.
 - `cmp-cmdline` opens the menu on `:` with matching command names, and `<Tab>` fills one in.
 
 ## How to get to it (user POV)
@@ -25,8 +27,10 @@ Preconditions:
 - **Type.** Run `$V type $RUN ad` and `$V wait $RUN 'return require("cmp").visible()' 10`. Read the entries with the "completion menu" chunk in `../SKILL.md`. The first entry is `add@nvim_lsp`. Save `$V screen $RUN cmp-menu`, where the menu lists `add` first.
 - **Select.** Run `$V keys $RUN Tab`. Then `$V lua $RUN 'return vim.api.nvim_get_current_line()'` prints `    add`, and the menu stays visible.
 - **Confirm.** Run `$V keys $RUN Enter`. Then `$V lua $RUN 'return vim.api.nvim_get_current_line() .. " mode=" .. vim.api.nvim_get_mode().mode'` prints `    add(int a, int b) mode=s`. Select mode means the first placeholder, `int a`, is selected. Save `$V screen $RUN cmp-confirmed`.
+- **Next placeholder.** Run `$V keys $RUN Tab`. Then `$V lua $RUN 'return vim.api.nvim_get_mode().mode .. " " .. vim.api.nvim_win_get_cursor(0)[2]'` prints `s 15`: `int b` is selected.
 - **Leave the snippet.** Run `$V keys $RUN Escape Escape`, then `$V keys $RUN 1G O Tab`. Then `$V lua $RUN 'return vim.fn.line(".") .. " [" .. vim.api.nvim_get_current_line() .. "]"'` prints `1 [    ]`: the cursor stayed on the new line and `<Tab>` indented it.
 - **Restore.** Run `$V keys $RUN Escape` and `$V keys $RUN u u u u`. Then `$V lua $RUN 'return tostring(vim.bo.modified)'` prints `false`.
+- **Tab after the undo.** Run `$V keys $RUN 5G A Tab`. Then `$V lua $RUN 'return table.concat(vim.api.nvim_win_get_cursor(0), ",")'` prints `5,21`: the cursor stayed at the end of `    return add(1, 2);`. Run `$V keys $RUN Escape Escape`.
 - **Command line.** Run `$V keys $RUN :`, `$V type $RUN chec` and `$V wait $RUN 'return require("cmp").visible()' 5`. The entries are `checkpath@cmdline`, `checktime@cmdline` and `checkhealth@cmdline`. Save `$V screen $RUN cmp-cmdline`. Run `$V keys $RUN Tab`, after which `$V lua $RUN 'return vim.fn.getcmdline()'` prints `checkpath`. Run `$V keys $RUN Escape`.
 
 ## Gotchas
@@ -36,3 +40,4 @@ Preconditions:
 - clangd also offers macros from system headers (`BUS_ADRALN`, `SEGV_ADIDERR`), so assert on the first entry, not on the count.
 - A single matching candidate makes `<Tab>` confirm at once, without selecting first. With `ad` there are several.
 - LuaSnip keeps a snippet active after the user leaves it. `<Tab>` and `<S-Tab>` use `locally_jumpable`, so they jump only while the cursor is on the snippet's lines. With `jumpable`, `<Tab>` anywhere in the buffer jumped back into the old snippet.
+- A snippet whose text is removed (`u`, `dd`) keeps its rows until LuaSnip checks it. `delete_check_events = "TextChanged"` removes it after the change. Without it, `<Tab>` on those rows still jumped to the removed snippet.
