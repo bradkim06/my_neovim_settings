@@ -52,17 +52,7 @@ vim.keymap.set("n", "<C-a>", "ggVG", opts) -- 전체 선택
 vim.keymap.set("i", "<F5>", '<C-R>=strftime("%Y-%m-%d")<cr>', {})
 vim.keymap.set("i", "<F6>", '<C-R>=strftime("%Y-%m-%dT%H:%M:%S")<cr>', {})
 
--- [수정 권장] 파일 이름 변경
--- 기존 방식은 VSCode의 파일 탐색기와 연동되지 않을 수 있습니다.
--- 이 키맵 대신 VSCode 파일 탐색기에서 파일을 선택하고 F2 키를 누르는 것을 권장합니다.
-local function rename_file()
-    local old_name = vim.fn.expand("%:p") -- 현재 파일의 전체 경로
-    local new_name = vim.fn.input("New file name: ", old_name, "file")
-    if new_name ~= "" and new_name ~= old_name then
-        -- vim.cmd('saveas ' .. new_name) -- 새 이름으로 저장
-        -- vim.cmd('silent !rm ' .. old_name) -- 이전 파일 삭제 (위험할 수 있음)
-        -- vim.cmd('redraw')
-        vim.notify("파일 이름 변경은 VSCode 탐색기에서 F2를 사용해주세요.", vim.log.levels.INFO)
-    end
-end
-vim.keymap.set("n", "<leader>n", rename_file, opts)
+-- 파일 이름 변경은 VSCode 탐색기의 F2를 사용 (입력받은 이름으로 바꾸지 않으므로 바로 안내)
+vim.keymap.set("n", "<leader>n", function()
+    vim.notify("파일 이름 변경은 VSCode 탐색기에서 F2를 사용해주세요.", vim.log.levels.INFO)
+end, opts)
