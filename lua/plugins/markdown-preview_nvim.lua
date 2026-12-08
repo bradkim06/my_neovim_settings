@@ -14,8 +14,9 @@ local markdown_preview_nvim = {
     -------------------------------------------------------
     -- 빌드 및 초기 설정
     -------------------------------------------------------
-    -- 플러그인 설치 후, 'app' 디렉토리로 이동하여 yarn install을 실행합니다.
-    build = "cd app && yarn install",
+    -- 플러그인 설치 후, 미리 빌드된 실행 파일(app/bin)을 GitHub 릴리스에서 받습니다.
+    -- (yarn install은 yarn이 있어야 하고, 이 컴퓨터에는 yarn이 없음. 실행 파일이 있으면 node도 필요 없음)
+    build = "cd app && ./install.sh",
     init = function()
         -- 마크다운 파일에 대해서만 미리보기 기능을 활성화합니다.
         vim.g.mkdp_filetypes = { "markdown" }
