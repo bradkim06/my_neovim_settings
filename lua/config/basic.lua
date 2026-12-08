@@ -65,6 +65,10 @@ vim.api.nvim_create_autocmd("FileType", {
     pattern = { "python", "cmake", "toml" },
     callback = function()
         vim.opt_local.formatoptions:remove("t")
+        -- 파일 형식이 바뀌면 (예: :set ft=text) 전역 값으로 되돌림
+        -- (앞에 | 만 있으면 현재 줄을 출력하므로 기존 값이 있을 때만 붙임)
+        local undo = vim.b.undo_ftplugin
+        vim.b.undo_ftplugin = (undo and undo ~= "" and undo .. "|" or "") .. "setlocal formatoptions<"
     end,
 })
 
