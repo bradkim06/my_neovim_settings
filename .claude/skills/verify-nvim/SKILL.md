@@ -1,0 +1,140 @@
+---
+name: verify-nvim
+description: Drive this Neovim config in a disposable tmux-hosted TUI to prove a change works the way the user sees it. Use after editing init.lua, lua/, or lazy-lock.json and before saying the change works, or when an LSP, completion, format-on-save, Telescope, keymap or startup behavior looks wrong.
+---
+
+# Verify the Neovim config
+
+`bin/vnv` starts the terminal Neovim inside a private tmux server. That Neovim loads the config of the checkout that holds this skill, which can be a clone or worktree rather than `~/.config/nvim`. You press keys through tmux the way the user types, read the instance's state over its RPC socket, and keep the evidence after teardown.
+
+Every command below runs from the checkout root:
+
+```sh
+V=.claude/skills/verify-nvim/bin/vnv
+```
+
+## Ground rules
+
+- **Keys drive, RPC reads.** Change editor state only with `vnv keys` and `vnv type`. Keep `vnv lua` chunks to reads: clients, buffer lines, options, picker state. A chunk that calls `feedkeys`, `nvim_exec_autocmds`, a plugin action or a setter proves nothing about the user path.
+- **Own your instance.** Drive only the RUN id that `vnv start` printed to you, and end it with `vnv stop`.
+- **Shared state stays put.** Plugins, Mason packages and treesitter parsers in `~/.local/share/nvim` are shared with the user, and `lazy-lock.json` is a tracked file that may carry the user's uncommitted edits. `vnv doctor` and `vnv stop` compare all of them against the start snapshot. When they report a change, say so in your report and leave the file as it is for the user to judge.
+- **Hardware and network stay untouched.** Leave these out of every run: `<F3>`/`<F4>` (`west build`/`west flash` to a board), `:Lazy` install/update/sync/clean/restore, `:MasonInstall`/`:MasonUpdate`, `:TSInstall`/`:TSUpdate`, `:MarkdownPreview` (opens the Windows browser).
+- **VSCode mode is out of reach on purpose.** Starting Neovim with `g:vscode` set lets the VSCode plugin spec install plugins and rewrite `lazy-lock.json`. If you ever must evaluate that branch, pass `--cmd "lua vim.g.vscode=1; package.loaded['plugin-vscode']=true"` and only read values.
+
+## Launch
+
+```sh
+RUN=$($V start main.c)          # files are relative to the run's work dir; zero or more
+```
+
+`start` refuses to run if any plugin in `lazy-lock.json` is missing from `~/.local/share/nvim/lazy`, because lazy.nvim would install it and rewrite the lock file. Ask the user to run `:Lazy restore` in their own Neovim. Then `start`:
+
+1. Creates `$ROOT/$RUN/scratch` and `$ROOT/$RUN/evidence`. `ROOT` is `$VERIFY_NVIM_ROOT`, else `${XDG_STATE_HOME:-~/.local/state}/verify-nvim`.
+2. Writes the fixtures below into a fresh git repo, `scratch/work`, which becomes Neovim's cwd.
+3. Builds `scratch/config`, a copy of the user's XDG config dir made of symlinks in which `nvim` points at this checkout. Other tools keep their own config: git, clangd, ruff, lazygit.
+4. Starts `nvim --listen scratch/nvim.sock -c 'set clipboard='` in a 200x50 tmux pane on socket `verify-nvim-$RUN`, with `XDG_STATE_HOME=scratch/state`. Shada, undo, swap and logs are therefore run-local.
+5. Prints RUN once `VimEnter` has finished and every `VeryLazy` plugin is loaded, within 60 s. LSP servers attach after that, asynchronously. Wait for them with `vnv wait`.
+
+If the instance does not become ready, `start` saves the screen to `evidence/start-failure.txt` and exits 1. Run `vnv stop` on the run anyway.
+
+Runs are independent. Several can run at once, and next to the user's own Neovim, because each run has its own tmux server, socket, state and work dir.
+
+Fixtures in `scratch/work`:
+
+| File | Content | Used by |
+| --- | --- | --- |
+| `main.c` | `add()` defined on line 1, called on line 5 inside `main` | LSP, completion |
+| `app.py` | `x = 1` | LSP (pyright) |
+| `t.lua` | `local x = 1` / `print(x)` | LSP (lua_ls) |
+| `CMakeLists.txt` | minimal project | LSP (neocmake) |
+| `notes.md` | `# Neovim notes`, blank, `Neovim body` | LSP (marksman), grep |
+| `messy.lua` | `local   y={1,2}` | format on save |
+| `trail.txt` | `a  ` (two trailing spaces) | format on save |
+| `mixed_cr.txt` | `a\nb\r\n` | CR strip on save |
+| `x.patch` | diff whose second line is a single space | format on save |
+| `.hidden.txt`, `sub/nested.txt` | one line each | find files |
+
+## Doctor
+
+```sh
+$V doctor $RUN
+```
+
+This is read-only and exits 1 on any FAIL. It checks:
+
+- the pane runs the nvim this run started;
+- the RPC socket answers from the editor server this run started (the TUI is a client of a child `nvim --embed`);
+- nvim is 0.11 or newer;
+- `stdpath('config')` resolves to this checkout;
+- state is run-local and the clipboard is off;
+- `:messages` has no errors;
+- `VeryLazy` plugins are loaded;
+- `lazy-lock.json` is unchanged.
+
+It also prints the checkout HEAD and dirty count, plus a NOTE for every parser or Mason package added since start. Run it right after `start`, and again whenever a step behaves unexpectedly.
+
+If doctor reports that RPC did not answer, Neovim is sitting at a prompt (hit-enter, confirm, more). Run `vnv screen $RUN <name>`, read the prompt, and answer it with keys.
+
+## Drive
+
+- **`vnv keys RUN <keys...>`** uses tmux `send-keys` syntax. Each argument is a key name when it is one (`Enter`, `Escape`, `Tab`, `BSpace`, `C-w`, `F5`) and literal text otherwise. Leader is `,`, so `$V keys $RUN , ,` opens find files. Send a whole mapping in one call, because a lone `,` opens the which-key popup after `timeoutlen`.
+- **`vnv type RUN 'text'`** types one character every 80 ms. Use it for anything typed into insert mode, the command line or a picker prompt. `keys -l` delivers the characters in a single terminal write, and nvim-cmp then opens no completion menu. A command looks like `$V keys $RUN :`, then `$V type $RUN 'e app.py'`, then `$V keys $RUN Enter`.
+- **`vnv wait RUN '<lua>' [seconds]`** polls every 250 ms until the chunk returns `true`. The default limit is 30 s. Follow every key that starts async work with a wait on its observable end state, rather than a sleep.
+- **`vnv lua RUN '<lua>'`** prints the chunk's return value. Tables print through `vim.inspect`, and `nil` prints as `nil`. A Lua error exits 2 with the traceback. An RPC timeout exits 124 and means a prompt is open.
+
+Reads that come up often:
+
+```lua
+-- LSP clients on the current buffer
+local t = {} for _, c in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do t[#t + 1] = c.name end return table.concat(t, ",")
+-- open Telescope picker: title and result count
+local p = require("telescope.actions.state").get_current_picker(vim.api.nvim_get_current_buf()) return p.prompt_title .. " " .. p.manager:num_results()
+-- completion menu
+local t = {} for _, e in ipairs(require("cmp").get_entries()) do t[#t + 1] = e.completion_item.label .. "@" .. e.source.name end return table.concat(t, ",")
+-- where am I
+return vim.fn.expand("%:t") .. " mode=" .. vim.api.nvim_get_mode().mode .. " modified=" .. tostring(vim.bo.modified)
+```
+
+## Evidence
+
+Evidence lives in `$ROOT/$RUN/evidence/`, which `$V path $RUN evidence` prints. `vnv stop` keeps it.
+
+Three kinds of file are written automatically:
+
+- `actions.log` records every `keys`, `type`, `lua`, `wait`, `screen` and `save` call with its time and result.
+- `meta.txt` records the checkout, its HEAD and dirty count, and the files opened at start.
+- `shared-state-before.txt` and `shared-state-after.txt` hold the lock-file hash, the parser list and the Mason package list.
+
+You add two more:
+
+- **`vnv screen RUN NAME`** saves the visible screen to `NAME.txt`. Take one before and one after each user-visible step.
+- **`vnv save RUN NAME -- CMD...`** runs CMD in the work dir and saves the command, its output and its exit code. Use it for side effects on disk, for example `$V save $RUN messy-bytes -- od -c messy.lua`.
+
+A proof meets four standards:
+
+- It goes through the real key path.
+- It shows the action and the resulting state.
+- It checks side effects on disk next to what the screen shows.
+- It covers each entry point the feature map lists. When you skip an entry point, report it as skipped, with the reason.
+
+Report the RUN id, the evidence path, and the feature IDs and entry points you drove.
+
+## Cleanup
+
+```sh
+$V stop $RUN
+```
+
+`stop` kills only the run's tmux server, then waits up to 10 s for the TUI client, its `nvim --embed` server and every process that server spawned (LSP servers, linters). It force-kills a process only if it outlives the wait. It then compares shared state with the start snapshot, deletes `scratch/` (work dir, state, config links, sockets), keeps `evidence/`, and lists the evidence files. Stop after every failed attempt too.
+
+`$V list` shows each run as UP, gone with scratch left, or stopped. Stop every run you started that is still UP.
+
+## Feature map
+
+Read [`features/README.md`](features/README.md) and the matching feature file before driving a feature. When a change alters what a feature does or how the user reaches it, update that file in the same change.
+
+## Not covered by this harness
+
+- **The system clipboard.** It is off because the WSL provider would overwrite the user's Windows clipboard. Ask the user before you drive it.
+- **The VSCode branch** (`plugin-vscode.lua`, `config/vscode.lua`).
+- **Flows that leave the terminal.** These are browser markdown preview and `west` build/flash.

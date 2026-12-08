@@ -1,0 +1,386 @@
+#!/usr/bin/env bash
+# vnv: start, drive, inspect and tear down a disposable Neovim that loads
+# this checkout's config. See ../SKILL.md for the workflow.
+set -euo pipefail
+
+SKILL_DIR=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)
+CHECKOUT=$(cd "$SKILL_DIR/../../.." && pwd)
+ROOT=${VERIFY_NVIM_ROOT:-${XDG_STATE_HOME:-$HOME/.local/state}/verify-nvim}
+DATA=${XDG_DATA_HOME:-$HOME/.local/share}/nvim
+CFG_SRC=${XDG_CONFIG_HOME:-$HOME/.config}
+
+die() { echo "vnv: $*" >&2; exit 1; }
+
+usage() {
+	cat <<'EOF'
+usage:
+  vnv start [file...]           start an instance on fresh fixtures, print RUN
+  vnv doctor RUN                read-only health check, exit 1 on any FAIL
+  vnv keys RUN <tmux keys...>   send keys (tmux send-keys syntax, -l for literal text)
+  vnv type RUN 'text'           type text one character at a time, at human speed
+  vnv lua RUN '<lua chunk>'     read state over RPC; the chunk must return a value
+  vnv wait RUN '<lua chunk>' [seconds]   poll until the chunk returns true (default 30 s)
+  vnv screen RUN NAME           save the visible screen to evidence/NAME.txt and print it
+  vnv save RUN NAME -- CMD...   run CMD in the work dir, save its output to evidence/NAME.txt
+  vnv path RUN work|evidence    print a run directory
+  vnv stop RUN                  tear down the instance, keep the evidence
+  vnv list                      list runs and whether their instance is still up
+EOF
+	exit 2
+}
+
+paths() {
+	RUN=$1
+	R=$ROOT/$RUN
+	S=$R/scratch
+	E=$R/evidence
+	W=$S/work
+	SOCK=$S/nvim.sock
+	TS=verify-nvim-$RUN
+	[ -d "$R" ] || die "no run $RUN under $ROOT"
+}
+
+log() { printf '%s %s\n' "$(date +%T)" "$*" >>"$E/actions.log"; }
+
+tm() { tmux -L "$TS" "$@"; }
+
+# Runs a Lua chunk inside the instance and prints its return value.
+rpc() {
+	local f
+	f=$(mktemp "$S/rpc.XXXXXX.lua")
+	{
+		echo 'local v = (function()'
+		printf '%s\n' "$1"
+		echo 'end)()'
+		echo 'if type(v) == "table" then return vim.inspect(v) end'
+		echo 'return tostring(v)'
+	} >"$f"
+	timeout 5 nvim --clean --headless --server "$SOCK" --remote-expr "luaeval('dofile(_A)', '$f')" 2>&1
+}
+
+rpc_or_explain() {
+	local out rc=0
+	out=$(rpc "$1") || rc=$?
+	if [ "$rc" -eq 124 ]; then
+		echo "vnv: RPC timed out. Nvim is probably at a prompt (hit-enter, confirm). Run: vnv screen $RUN <name>" >&2
+		return 124
+	fi
+	printf '%s\n' "$out"
+	return "$rc"
+}
+
+READY='if vim.v.vim_did_enter ~= 1 then return false end
+for _, p in pairs(require("lazy.core.config").plugins) do
+  local ev = p.event
+  if (ev == "VeryLazy" or (type(ev) == "table" and vim.tbl_contains(ev, "VeryLazy"))) and not p._.loaded then
+    return false
+  end
+end
+return true'
+
+wait_for() { # wait_for <chunk> <seconds>
+	local chunk=$1 secs=$2 deadline out
+	deadline=$((SECONDS + secs))
+	while [ "$SECONDS" -lt "$deadline" ]; do
+		out=$(rpc "local ok, v = pcall(function() $chunk end) if not ok then return 'error: ' .. tostring(v) end return v == true") || true
+		[ "$out" = "true" ] && return 0
+		sleep 0.25
+	done
+	echo "vnv: timed out after ${secs}s, last result: $out" >&2
+	return 1
+}
+
+snapshot() { # snapshot <file>: shared state the run must not change
+	{
+		echo "lazy-lock.json $(sha256sum "$CHECKOUT/lazy-lock.json" | cut -d' ' -f1)"
+		find "$DATA/lazy/nvim-treesitter/parser" "$DATA/site/parser" -maxdepth 1 -name '*.so' -printf 'parser %f\n' 2>/dev/null | sort || true
+		find "$DATA/mason/packages" -mindepth 1 -maxdepth 1 -printf 'mason %f\n' 2>/dev/null | sort || true
+	} >"$1"
+}
+
+# Prints what changed in shared state. Returns 1 when lazy-lock.json changed.
+shared_report() {
+	local changes
+	changes=$(diff "$1" "$2" | sed -n 's/^> /added /p; s/^< /removed /p' || true)
+	if [ -z "$changes" ]; then
+		echo "PASS shared state unchanged (lazy-lock.json, parsers, Mason packages)"
+		return 0
+	fi
+	grep -v 'lazy-lock' <<<"$changes" | sed 's/^/NOTE shared data dir: /' || true
+	if grep -q 'lazy-lock' <<<"$changes"; then
+		echo "FAIL lazy-lock.json changed: lazy.nvim installed, updated or cleaned a plugin"
+		return 1
+	fi
+	echo "PASS lazy-lock.json unchanged"
+}
+
+make_fixtures() {
+	cd "$W"
+	git init -q .
+	printf 'int add(int a, int b) { return a + b; }\n\nint main(void)\n{\n    return add(1, 2);\n}\n' >main.c
+	printf 'x = 1\n' >app.py
+	printf 'local x = 1\nprint(x)\n' >t.lua
+	printf 'local   y={1,2}\n' >messy.lua
+	printf 'a  \n' >trail.txt
+	printf 'a\nb\r\n' >mixed_cr.txt
+	printf '@@ -1,2 +1,2 @@\n \n-a\n+b\n' >x.patch
+	printf 'cmake_minimum_required(VERSION 3.10)\nproject(x)\n' >CMakeLists.txt
+	printf '# Neovim notes\n\nNeovim body\n' >notes.md
+	printf 'hidden\n' >.hidden.txt
+	mkdir -p sub
+	printf 'nested\n' >sub/nested.txt
+}
+
+preflight() {
+	local t missing=""
+	for t in nvim tmux jq git timeout; do
+		command -v "$t" >/dev/null || die "$t is not on PATH"
+	done
+	[ -f "$CHECKOUT/init.lua" ] || die "$CHECKOUT has no init.lua"
+	for t in $(jq -r 'keys[]' "$CHECKOUT/lazy-lock.json"); do
+		[ -d "$DATA/lazy/$t" ] || missing="$missing $t"
+	done
+	[ -z "$missing" ] || die "plugins not installed:$missing. Starting would make lazy.nvim install them and rewrite lazy-lock.json. Ask the user to run :Lazy restore in their own Neovim."
+}
+
+cmd_start() {
+	preflight
+	local e pid
+	mkdir -p "$ROOT"
+	RUN=$(date +%Y%m%d-%H%M%S)-$$
+	mkdir -p "$ROOT/$RUN/scratch/work" "$ROOT/$RUN/scratch/state" "$ROOT/$RUN/scratch/config" "$ROOT/$RUN/evidence"
+	paths "$RUN"
+	[ ${#SOCK} -lt 100 ] || die "socket path too long ($SOCK). Set VERIFY_NVIM_ROOT to a shorter directory."
+
+	# Same XDG config as the user, except nvim points at this checkout.
+	for e in "$CFG_SRC"/* "$CFG_SRC"/.[!.]*; do
+		[ -e "$e" ] || continue
+		[ "$(basename "$e")" = nvim ] && continue
+		ln -s "$e" "$S/config/"
+	done
+	ln -s "$CHECKOUT" "$S/config/nvim"
+
+	make_fixtures
+	snapshot "$S/before.txt"
+	cp "$S/before.txt" "$E/shared-state-before.txt"
+	{
+		echo "run $RUN"
+		echo "checkout $CHECKOUT"
+		echo "head $(git -C "$CHECKOUT" rev-parse HEAD) dirty_files $(git -C "$CHECKOUT" status --porcelain | wc -l)"
+		echo "opened ${*:-<none>}"
+	} >"$E/meta.txt"
+
+	printf '%s\n' 'set -g remain-on-exit on' 'set -g default-terminal tmux-256color' \
+		'set -g focus-events on' >"$S/tmux.conf"
+	tm -f "$S/tmux.conf" new-session -d -s v -x 200 -y 50 -c "$W" \
+		env XDG_CONFIG_HOME="$S/config" XDG_STATE_HOME="$S/state" \
+		nvim --listen "$SOCK" -c 'set clipboard=' "$@"
+	pid=$(tm display-message -p -t v '#{pane_pid}')
+	echo "$pid" >"$S/nvim.pid"
+	log "start pid=$pid files=${*:-<none>}"
+
+	local deadline=$((SECONDS + 30))
+	until [ -S "$SOCK" ]; do
+		[ "$SECONDS" -lt "$deadline" ] || break
+		sleep 0.1
+	done
+	# The TUI in the pane is only a client; the editor runs in a child `nvim --embed`.
+	rpc 'return vim.fn.getpid()' >"$S/server.pid" 2>/dev/null || pgrep -P "$pid" nvim >"$S/server.pid" || true
+	if ! wait_for "$READY" 60; then
+		tm capture-pane -p -t v >"$E/start-failure.txt" 2>/dev/null || true
+		die "instance $RUN did not become ready. Screen saved to $E/start-failure.txt. Run: vnv stop $RUN"
+	fi
+	log "ready"
+	echo "$RUN"
+}
+
+cmd_doctor() {
+	paths "$1"
+	local fail=0 state out
+	if ! state=$(tm display-message -p -t v '#{pane_dead} #{pane_pid} #{pane_current_command}' 2>/dev/null); then
+		echo "FAIL tmux server $TS is not running"
+		exit 1
+	fi
+	read -r dead pid cmd <<<"$state"
+	[ "$dead" = 0 ] && [ "$pid" = "$(cat "$S/nvim.pid")" ] && [ "$cmd" = nvim ] &&
+		echo "PASS process pid=$pid is the nvim this run started" ||
+		{ echo "FAIL process dead=$dead pid=$pid cmd=$cmd expected pid=$(cat "$S/nvim.pid")"; fail=1; }
+
+	if ! out=$(rpc 'local e = vim.api.nvim_exec2("messages", { output = true }).output
+local errs = {}
+for l in e:gmatch("[^\n]+") do
+  if l:find("E%d+:") or l:find("Error") then errs[#errs + 1] = l end
+end
+local v = vim.version()
+return table.concat({
+  "pid=" .. vim.fn.getpid(),
+  "version=" .. v.major .. "." .. v.minor .. "." .. v.patch,
+  "config=" .. (vim.uv.fs_realpath(vim.fn.stdpath("config")) or "?"),
+  "state=" .. vim.fn.stdpath("state"),
+  "clipboard=[" .. vim.o.clipboard .. "]",
+  "mode=" .. vim.api.nvim_get_mode().mode,
+  "message_errors=" .. #errs .. (errs[1] and (" first: " .. errs[1]) or ""),
+}, "\n")'); then
+		echo "FAIL RPC did not answer: $out"
+		echo "     Nvim may be at a prompt. Run: vnv screen $RUN doctor-prompt"
+		exit 1
+	fi
+	echo "$out" | sed 's/^/     /'
+	[ "$(sed -n 's/^pid=//p' <<<"$out")" = "$(cat "$S/server.pid")" ] &&
+		echo "PASS socket answers from the editor server this run started" ||
+		{ echo "FAIL socket answers from pid $(sed -n 's/^pid=//p' <<<"$out"), expected $(cat "$S/server.pid")"; fail=1; }
+	grep -q "^version=0\.\(1[1-9]\|[2-9][0-9]\)\." <<<"$out" && echo "PASS nvim is 0.11 or newer" || { echo "FAIL nvim older than 0.11"; fail=1; }
+	[ "$(sed -n 's/^config=//p' <<<"$out")" = "$(readlink -f "$CHECKOUT")" ] &&
+		echo "PASS config is this checkout ($CHECKOUT)" ||
+		{ echo "FAIL config is not $CHECKOUT"; fail=1; }
+	[ "$(sed -n 's/^state=//p' <<<"$out")" = "$S/state/nvim" ] &&
+		echo "PASS state (shada, undo, swap, logs) is run-local" ||
+		{ echo "FAIL state dir is not run-local"; fail=1; }
+	grep -q '^clipboard=\[\]$' <<<"$out" && echo "PASS system clipboard is off" || { echo "FAIL clipboard is on"; fail=1; }
+	grep -q '^message_errors=0$' <<<"$out" && echo "PASS no errors in :messages" || { echo "FAIL errors in :messages"; fail=1; }
+	[ "$(rpc "$READY")" = true ] && echo "PASS VeryLazy plugins loaded" || { echo "FAIL VeryLazy plugins not loaded"; fail=1; }
+	echo "     checkout head=$(git -C "$CHECKOUT" rev-parse --short HEAD) dirty_files=$(git -C "$CHECKOUT" status --porcelain | wc -l)"
+	snapshot "$S/now.txt"
+	shared_report "$S/before.txt" "$S/now.txt" || fail=1
+	log "doctor fail=$fail"
+	[ "$fail" = 0 ] && echo "doctor: OK" || { echo "doctor: FAIL"; exit 1; }
+}
+
+cmd_keys() {
+	paths "$1"
+	shift
+	[ $# -gt 0 ] || die "no keys given"
+	tm send-keys -t v "$@"
+	log "keys $(printf '%q ' "$@")"
+}
+
+cmd_type() {
+	paths "$1"
+	[ $# -ge 2 ] || die "no text given"
+	local s=$2 i
+	for ((i = 0; i < ${#s}; i++)); do
+		tm send-keys -t v -l "${s:i:1}"
+		sleep 0.08
+	done
+	log "type $(printf '%q' "$s")"
+}
+
+cmd_lua() {
+	paths "$1"
+	[ $# -ge 2 ] || die "no Lua chunk given"
+	local out rc=0
+	out=$(rpc_or_explain "$2") || rc=$?
+	printf '%s\n' "$out"
+	log "lua $(tr '\n' ' ' <<<"$2") => $(tr '\n' ' ' <<<"$out" | cut -c1-300)"
+	return "$rc"
+}
+
+cmd_wait() {
+	paths "$1"
+	[ $# -ge 2 ] || die "no Lua chunk given"
+	local rc=0
+	wait_for "$2" "${3:-30}" || rc=$?
+	log "wait $(tr '\n' ' ' <<<"$2") => $([ "$rc" = 0 ] && echo true || echo timeout)"
+	return "$rc"
+}
+
+cmd_screen() {
+	paths "$1"
+	[ $# -ge 2 ] || die "no name given"
+	tm capture-pane -p -t v >"$E/$2.txt"
+	log "screen $2.txt"
+	cat "$E/$2.txt"
+}
+
+cmd_save() {
+	paths "$1"
+	local name=$2
+	shift 2
+	[ "${1:-}" = "--" ] && shift
+	[ $# -gt 0 ] || die "no command given"
+	local rc=0
+	{
+		echo "\$ $(printf '%q ' "$@")"
+		(cd "$W" && "$@") 2>&1 || rc=$?
+		echo "exit $rc"
+	} >"$E/$name.txt"
+	log "save $name.txt exit=$rc"
+	cat "$E/$name.txt"
+}
+
+cmd_path() {
+	paths "$1"
+	case ${2:-} in
+	work) echo "$W" ;;
+	evidence) echo "$E" ;;
+	*) die "path takes work or evidence" ;;
+	esac
+}
+
+descendants() { # every descendant pid of $1
+	local c
+	for c in $(pgrep -P "$1" 2>/dev/null); do
+		echo "$c"
+		descendants "$c"
+	done
+}
+
+cmd_stop() {
+	paths "$1"
+	local pids p i alive="" server
+	server=$(cat "$S/server.pid" 2>/dev/null || true)
+	# The TUI client, the editor server and what the server spawned (LSP servers, linters).
+	pids="$(cat "$S/nvim.pid" 2>/dev/null || true) $server"
+	[ -z "$server" ] || pids="$pids $(descendants "$server" | tr '\n' ' ')"
+	tm kill-server 2>/dev/null || true
+	# The server writes shada and stops LSP clients on its way out: give it 10 s.
+	for i in $(seq 1 100); do
+		alive=""
+		for p in $pids; do kill -0 "$p" 2>/dev/null && alive="$alive $p"; done
+		[ -z "$alive" ] && break
+		sleep 0.1
+	done
+	if [ -n "$alive" ]; then
+		echo "killing pids that did not exit:$alive"
+		for p in $alive; do kill "$p" 2>/dev/null || true; done
+		sleep 1
+		for p in $alive; do kill -9 "$p" 2>/dev/null || true; done
+	fi
+	if [ -f "$S/before.txt" ]; then
+		snapshot "$E/shared-state-after.txt"
+		shared_report "$S/before.txt" "$E/shared-state-after.txt" || true
+	fi
+	echo "$(date +%T) stop" >>"$E/actions.log"
+	rm -rf "$S"
+	echo "evidence kept in $E:"
+	ls -1 "$E"
+}
+
+cmd_list() {
+	local d run
+	[ -d "$ROOT" ] || { echo "no runs under $ROOT"; return; }
+	for d in "$ROOT"/*/; do
+		[ -d "$d" ] || continue
+		run=$(basename "$d")
+		if tmux -L "verify-nvim-$run" has-session 2>/dev/null; then
+			echo "$run  instance UP (stop it with: vnv stop $run)"
+		elif [ -d "$d/scratch" ]; then
+			echo "$run  instance gone, scratch left (vnv stop $run)"
+		else
+			echo "$run  stopped, evidence in $d/evidence"
+		fi
+	done
+}
+
+[ $# -gt 0 ] || usage
+sub=$1
+shift
+case $sub in
+start) cmd_start "$@" ;;
+doctor | keys | type | lua | wait | screen | save | path | stop)
+	[ $# -gt 0 ] || usage
+	"cmd_$sub" "$@"
+	;;
+list) cmd_list ;;
+*) usage ;;
+esac
