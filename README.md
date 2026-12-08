@@ -46,7 +46,7 @@ nvim   # 첫 실행 시 lazy.nvim과 플러그인, Mason이 LSP 서버를 자동
 |---|---|
 | LSP | nvim-lspconfig + mason: `clangd`, `pyright`, `lua_ls`, `jsonls`, `marksman`, `neocmake`, `vimls`, `arduino_language_server` |
 | 자동완성 | nvim-cmp + LuaSnip + lspkind, cmdline(`/`, `:`) 완성 |
-| 포맷 | conform.nvim, **저장 시 자동 포맷** (설정된 포매터, 없으면 줄 끝 공백 제거. diff·바이너리 파일 제외) |
+| 포맷 | conform.nvim, **저장 시 자동 포맷** (설정된 포매터, 없으면 줄 끝 공백 제거. 패치·바이너리 파일 제외) |
 | 린트 | nvim-lint, 파일 열기/저장 시 실행 |
 | 문법 | nvim-treesitter (master) + textobjects (10,000바이트가 넘는 줄이 있는 파일은 Vim 기본 문법 강조) |
 | 검색 | telescope.nvim (바이너리 파일은 미리보기 생략) |
@@ -61,7 +61,7 @@ nvim   # 첫 실행 시 lazy.nvim과 플러그인, Mason이 LSP 서버를 자동
 - 4칸 공백 들여쓰기, `textwidth=80`, 80열 표시, 영구 undo
 - 시스템 클립보드 사용 (WSL에서는 `clip.exe` / PowerShell 사용)
 - 파일 인코딩 자동 판별: `ucs-bom → utf-8 → cp949 → latin1`
-- 저장 시 줄 끝 `^M`(CR) 제거 (diff 파일은 CRLF 파일의 패치일 수 있어 제외), unix 줄바꿈 우선
+- 저장 시 줄 끝 `^M`(CR) 제거 (패치 파일은 CRLF 파일의 패치일 수 있어 제외), unix 줄바꿈 우선
 - 파일을 다시 열면 마지막 커서 위치로 복원 (git 커밋 메시지는 제외)
 - `*.json`은 `jsonc`로 인식 (주석 허용)
 

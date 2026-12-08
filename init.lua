@@ -24,8 +24,10 @@ else
         group = vim.api.nvim_create_augroup("StripCR", { clear = true }),
         pattern = "*",
         callback = function(args)
-            -- diff는 CRLF 파일의 패치일 수 있어 그대로 둠 (지우면 git apply / git add -p 편집이 실패)
-            if vim.bo[args.buf].binary or vim.bo[args.buf].filetype == "diff" then
+            -- 패치(diff, git format-patch, 데비안 패치)는 CRLF 파일의 패치일 수 있어 그대로 둠
+            -- (지우면 git apply / git add -p 편집이 실패)
+            local patch_ft = { diff = true, gitsendemail = true, dep3patch = true }
+            if vim.bo[args.buf].binary or patch_ft[vim.bo[args.buf].filetype] then
                 return
             end
             local view = vim.fn.winsaveview()
