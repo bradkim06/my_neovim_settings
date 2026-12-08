@@ -60,11 +60,16 @@ set.textwidth = 80 -- 자동 줄바꿈 기준 길이 80자
 set.colorcolumn = "80" -- 수직 컬럼 표시 (80자 위치)
 -- 아래 파일 형식은 ftplugin이 formatoptions의 t를 빼지 않아 80자를 넘기면 코드 줄까지 자동으로 바뀜
 -- (문자열 중간이 잘리기도 함). C·Lua처럼 주석만 자동 줄바꿈. dts는 Zephyr 디바이스 트리(.dts, .overlay)
+-- markdown은 자동 줄바꿈을 모두 끔: 표 행과 긴 링크가 잘림. 줄 정리는 gq로
 vim.api.nvim_create_autocmd("FileType", {
     group = vim.api.nvim_create_augroup("CodeNoAutoWrap", { clear = true }),
-    pattern = { "python", "cmake", "toml", "dts" },
-    callback = function()
+    pattern = { "python", "cmake", "toml", "dts", "markdown" },
+    callback = function(args)
         vim.opt_local.formatoptions:remove("t")
+        -- markdown의 목록(- 항목)과 인용(>)은 주석으로 잡혀 c로도 잘리므로 c도 뺌
+        if args.match == "markdown" then
+            vim.opt_local.formatoptions:remove("c")
+        end
         -- 파일 형식이 바뀌면 (예: :set ft=text) 전역 값으로 되돌림
         -- (앞에 | 만 있으면 현재 줄을 출력하므로 기존 값이 있을 때만 붙임)
         local undo = vim.b.undo_ftplugin

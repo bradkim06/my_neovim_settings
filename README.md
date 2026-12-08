@@ -60,6 +60,7 @@ nvim   # 첫 실행 시 lazy.nvim과 플러그인, Mason이 LSP 서버를 자동
 기본 동작:
 
 - 4칸 공백 들여쓰기, `textwidth=80`, 80열 표시, 영구 undo
+- 80자 자동 줄바꿈은 주석과 일반 텍스트만 (코드 줄은 그대로, 마크다운은 꺼짐. 직접 정리는 `gq`)
 - 시스템 클립보드 사용 (WSL에서는 PATH에 `win32yank.exe`가 있으면 그것을, 없으면 `clip.exe`와 PowerShell 사용)
 - 파일 인코딩 자동 판별: `ucs-bom → utf-8 → cp949 → latin1`
 - 저장 시 줄 끝 `^M`(CR) 제거 (패치 파일은 CRLF 파일의 패치일 수 있어 제외), unix 줄바꿈 우선

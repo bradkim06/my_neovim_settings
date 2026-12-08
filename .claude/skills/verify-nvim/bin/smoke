@@ -149,6 +149,17 @@ k Escape
 check wrap-code "return vim.api.nvim_buf_line_count(0) == $n0 + 1" 10 'return vim.inspect(vim.api.nvim_buf_get_lines(0, -3, -1, false))'
 ex "e!"
 check wrap-code-restore 'return not vim.bo.modified'
+# CodeNoAutoWrap markdown: a 90-character table row stays one line, and gqq still wraps a line by hand
+ex "e notes.md"
+n0=$("$V" lua "$RUN" 'return vim.api.nvim_buf_line_count(0)')
+k G o
+t '| aaaaaaaaaa | bbbbbbbbbb | cccccccccc | dddddddddd | eeeeeeeeee | ffffffffff | gggggggggg |'
+k Escape
+check wrap-markdown "return vim.api.nvim_buf_line_count(0) == $n0 + 1" 10 'return vim.inspect(vim.api.nvim_buf_get_lines(0, -3, -1, false))'
+k g q q
+check wrap-markdown-gq "return vim.api.nvim_buf_line_count(0) == $n0 + 2" 10 'return vim.inspect(vim.api.nvim_buf_get_lines(0, -3, -1, false))'
+ex 'e!'
+check wrap-markdown-restore 'return not vim.bo.modified'
 
 # nvim_treesitter.lua: a file with a line over 10,000 bytes gets Vim syntax, not treesitter
 # (long.lua covers the Lua ftplugin, which starts treesitter without nvim-treesitter)
