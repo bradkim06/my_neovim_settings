@@ -27,7 +27,14 @@ V=.claude/skills/verify-nvim/bin/vnv
 RUN=$($V start main.c)          # files are relative to the run's work dir; zero or more
 ```
 
-`start` refuses to run if any plugin in `lazy-lock.json` is missing from `~/.local/share/nvim/lazy`, because lazy.nvim would install it and rewrite the lock file. Ask the user to run `:Lazy restore` in their own Neovim. Then `start`:
+`start` refuses to run if any plugin in `lazy-lock.json` is missing from `~/.local/share/nvim/lazy`, because lazy.nvim would install it and rewrite the lock file. Ask the user to run `:Lazy restore` in their own Neovim.
+The run still loads plugins, Mason packages and parsers from the user's `~/.local/share/nvim`, and lazy.nvim writes the checkout's own `lazy-lock.json`. Three changes make a start install into that shared state, and the check above misses them:
+
+- **A new plugin spec** that is not in `lazy-lock.json` yet. lazy.nvim clones it and adds it to the lock file. Ask the user to start their own Neovim once first, so the plugin is installed and its lock entry is theirs.
+- **A new server in the `servers` list** of `lua/plugins/nvim_lspconfig.lua`. mason-lspconfig installs it.
+- **A file whose treesitter parser is missing.** `auto_install` compiles the parser into the shared nvim-treesitter directory. Open only the fixtures' filetypes unless the user agrees.
+
+Then `start`:
 
 1. Creates `$ROOT/$RUN/scratch` and `$ROOT/$RUN/evidence`. `ROOT` is `$VERIFY_NVIM_ROOT`, else `${XDG_STATE_HOME:-~/.local/state}/verify-nvim`.
 2. Writes the fixtures below into a fresh git repo, `scratch/work`, which becomes Neovim's cwd.
