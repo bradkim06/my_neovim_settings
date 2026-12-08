@@ -185,6 +185,20 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 -----------------------------------------------------------
 -- 6. 기타 유틸리티 매핑 및 함수
 -----------------------------------------------------------
+-- :Yank {명령}: 명령의 출력을 시스템 클립보드(+)에 복사
+-- (예: :Yank echo g:clipboard.name, :Yank messages, :Yank lua print(vim.bo.filetype))
+vim.api.nvim_create_user_command("Yank", function(cmd)
+    local ok, out = pcall(vim.fn.execute, cmd.args)
+    if not ok then
+        vim.notify(out, vim.log.levels.ERROR)
+        return
+    end
+    out = vim.trim(out)
+    vim.fn.setreg("+", out)
+    local lines = select(2, out:gsub("\n", "")) + 1
+    vim.notify(lines == 1 and "Copied: " .. out or ("Copied %d lines"):format(lines))
+end, { nargs = "+", complete = "command", desc = "Copy a command's output to the clipboard" })
+
 -- [6.1] 날짜/시간 입력 매핑 (입력 모드)
 vim.keymap.set("i", "<F5>", '<C-R>=strftime("%Y-%m-%d")<cr>', {}) -- 현재 날짜 (YYYY-MM-DD)
 vim.keymap.set("i", "<F6>", '<C-R>=strftime("%Y-%m-%dT%H:%M:%S")<cr>', {}) -- 현재 날짜 및 시간 (ISO 8601)
