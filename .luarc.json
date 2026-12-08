@@ -3,7 +3,6 @@
         "missing-fields"
     ],
     "diagnostics.globals": [
-        "actions",
         "vim"
     ]
 }

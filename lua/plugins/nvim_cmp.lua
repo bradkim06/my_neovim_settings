@@ -27,7 +27,6 @@ function M.config()
     -- (1) nvim-cmp 관련 설정
     -- (2) 루아 스니펫 (LuaSnip) 연동
     -- (3) cmdline (/, :) 자동완성 지원
-    -- (4) autopairs 연동
 
     -----------------------------------------------------------
     -- 1. Neovim 옵션: completeopt
@@ -214,23 +213,6 @@ function M.config()
             },
         }),
     })
-
-    -----------------------------------------------------------
-    -- 4. autopairs 연동 (옵션)
-    -----------------------------------------------------------
-    -- local cmp_autopairs = require("nvim-autopairs.completion.cmp")
-    -- cmp.event:on("confirm_done", cmp_autopairs.on_confirm_done())
-
-    -----------------------------------------------------------
-    -- (추가) 만약 LSP 설정과 연동하려면:
-    -----------------------------------------------------------
-    -- local capabilities = require("cmp_nvim_lsp").default_capabilities()
-    -- require("lspconfig")["pyright"].setup({
-    --   capabilities = capabilities,
-    -- })
-    -----------------------------------------------------------
-    -- 위와 같이 LSP 서버 설정 시 capabilities를 연결해주면
-    -- nvim-cmp가 LSP 자동완성을 제대로 활용할 수 있음.
 end
 
 return M

@@ -4,7 +4,6 @@
 local nvim_autopairs = {
     "windwp/nvim-autopairs", -- 자동 괄호, 따옴표 등 짝 문자를 자동 완성해주는 플러그인
     event = "InsertEnter", -- 입력 모드 진입 시 로드
-    opts = {}, -- 기본 옵션 (setup({})와 동일)
 }
 
 -----------------------------------------------------------
