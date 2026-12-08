@@ -28,10 +28,11 @@ RUN=$($V start main.c)          # files are relative to the run's work dir; zero
 ```
 
 `start` refuses to run if any plugin in `lazy-lock.json` is missing from `~/.local/share/nvim/lazy`, because lazy.nvim would install it and rewrite the lock file. Ask the user to run `:Lazy restore` in their own Neovim.
-The run still loads plugins, Mason packages and parsers from the user's `~/.local/share/nvim`, and lazy.nvim writes the checkout's own `lazy-lock.json`. Three changes make a start install into that shared state, and the check above misses them:
+The run still loads plugins, Mason packages and parsers from the user's `~/.local/share/nvim`, and lazy.nvim writes the checkout's own `lazy-lock.json`. Four changes make a start install into that shared state, and the check above misses them:
 
-- **A new plugin spec** that is not in `lazy-lock.json` yet. lazy.nvim clones it and adds it to the lock file. Ask the user to start their own Neovim once first, so the plugin is installed and its lock entry is theirs.
+- **A new plugin spec** that is not in `lazy-lock.json` yet. lazy.nvim clones it and adds it to the lock file. Ask the user to start their own Neovim once first, so the plugin is installed and its lock entry is theirs. Their Neovim reads `~/.config/nvim`, so a spec that exists only in another worktree needs the user to decide how to install it.
 - **A new server in the `servers` list** of `lua/plugins/nvim_lspconfig.lua`. mason-lspconfig installs it.
+- **A new language in `ensure_installed`** of `lua/plugins/nvim_treesitter.lua`. nvim-treesitter compiles its parser at start.
 - **A file whose treesitter parser is missing.** `auto_install` compiles the parser into the shared nvim-treesitter directory. Open only the fixtures' filetypes unless the user agrees.
 
 Then `start`:
