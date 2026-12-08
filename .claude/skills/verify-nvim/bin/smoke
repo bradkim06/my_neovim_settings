@@ -44,7 +44,11 @@ check cmp-tab 'return vim.api.nvim_get_current_line() == "    add"'
 k Enter
 check cmp-confirm 'return vim.api.nvim_get_current_line() == "    add(int a, int b)" and vim.api.nvim_get_mode().mode == "s"'
 k Escape Escape
-k u u u
+# <Tab> away from the snippet just left indents; it used to jump back into the snippet
+k 1G O Tab
+check cmp-tab-outside-snippet 'return vim.fn.line(".") == 1 and vim.api.nvim_get_current_line() == "    "' 10 'return "line=" .. vim.fn.line(".") .. " [" .. vim.api.nvim_get_current_line() .. "]"'
+k Escape
+k u u u u
 check cmp-restore 'return not vim.bo.modified'
 k :
 t chec
