@@ -101,22 +101,24 @@ nvim_lspconfig.config = function()
         },
     })
 
-    -- arduino_language_server
-    enable_with("arduino_language_server", {
-        cmd = {
-            "arduino-language-server",
-            "-cli",
-            "arduino-cli",
-            "-clangd",
-            "clangd",
-            "-cli-config",
-            vim.fn.expand("~/.config/arduino-cli/arduino-cli.yaml"),
-            "-fqbn",
-            "esp32:esp32:esp32c3",
-        },
-        filetypes = { "arduino" },
-        root_dir = root_with({ ".git" }, true),
-    })
+    -- arduino_language_server: arduino-cli가 없으면 .ino를 열 때마다 서버가 바로 종료되므로 켜지 않음
+    if vim.fn.executable("arduino-cli") == 1 then
+        enable_with("arduino_language_server", {
+            cmd = {
+                "arduino-language-server",
+                "-cli",
+                "arduino-cli",
+                "-clangd",
+                "clangd",
+                "-cli-config",
+                vim.fn.expand("~/.config/arduino-cli/arduino-cli.yaml"),
+                "-fqbn",
+                "esp32:esp32:esp32c3",
+            },
+            filetypes = { "arduino" },
+            root_dir = root_with({ ".git" }, true),
+        })
+    end
 
     -- marksman
     enable_with("marksman", { filetypes = { "markdown" } })
