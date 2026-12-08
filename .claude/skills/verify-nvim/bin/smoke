@@ -57,14 +57,20 @@ check cmp-restore 'return not vim.bo.modified'
 k 5G A Tab
 check cmp-tab-deleted-snippet 'local c = vim.api.nvim_win_get_cursor(0) return c[1] == 5 and c[2] == 21' 10 'local c = vim.api.nvim_win_get_cursor(0) return "row=" .. c[1] .. " col=" .. c[2]'
 k Escape Escape
-# a fresh snippet whose line is cleared with S is dropped at once, so <Tab> indents there
+# a fresh snippet cleared with <C-u> in insert mode is dropped, so <Tab> indents there
+# (separate keys with pauses: TextChangedI waits until no typed keys are pending)
 k 5G O
 t ad
-# in one smoke run the menu did not open here by itself (cause not found), so open it with <C-Space>
+# here the menu opened by itself in only 2 of 3 smoke runs even before 540fd50's events changed
+# (cause not found), so open it with <C-Space>; cmp-auto covers the automatic menu
 k C-Space
 check cmp-cleared-menu 'return require("cmp").visible()'
 k Tab Enter
-k Escape Escape S Tab
+k Escape Escape A
+sleep 0.3
+k C-u
+sleep 0.5
+k Tab
 check cmp-tab-cleared-snippet 'return vim.fn.line(".") == 5 and vim.api.nvim_get_current_line() == "        "' 10 'return "line=" .. vim.fn.line(".") .. " [" .. vim.api.nvim_get_current_line() .. "]"'
 k Escape
 ex 'e!'

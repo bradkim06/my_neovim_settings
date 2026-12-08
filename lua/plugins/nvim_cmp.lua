@@ -52,8 +52,9 @@ function M.config()
 
     local luasnip = require("luasnip")
     -- 글자가 지워진 스니펫은 정리 (안 하면 그 줄에서 <Tab>이 지워진 자리로 점프)
-    -- TextChanged: 되돌리기, dd / InsertEnter: S, cc / TextChangedI: 입력 모드의 <C-u>, <BS>
-    luasnip.config.setup({ delete_check_events = "TextChanged,TextChangedI,InsertEnter" })
+    -- TextChanged: 되돌리기, dd / TextChangedI: 입력 모드의 <C-u>, <BS>
+    -- (InsertEnter도 넣으면 S, cc 직후도 정리되지만, 시험에서 다음 자동완성 메뉴가 더 자주 안 떠서 뺌)
+    luasnip.config.setup({ delete_check_events = "TextChanged,TextChangedI" })
 
     -----------------------------------------------------------
     -- 2. nvim-cmp 설정 (기본)
