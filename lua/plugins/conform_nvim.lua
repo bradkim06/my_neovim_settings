@@ -53,7 +53,7 @@ conform_nvim.config = function()
         },
 
         formatters = {
-            -- prettierd는 파일 이름 뒤에 오는 옵션만 받음
+            -- prettierd는 --옵션=값 형태만 받음 (띄어 쓰면 값을 두 번째 파일 이름으로 읽고 실패)
             prettierd_jsonc = { inherit = "prettierd", append_args = { "--trailing-comma=none" } },
             prettier_jsonc = { inherit = "prettier", prepend_args = { "--trailing-comma", "none" } },
         },
