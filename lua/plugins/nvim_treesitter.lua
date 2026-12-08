@@ -49,7 +49,16 @@ function M.config()
         ---------------------------------------------------------
         highlight = {
             enable = true, -- 구문 하이라이트 기능 활성화
-            -- disable = { "lua" }, -- 특정 언어 비활성화 예시
+            -- 아주 긴 줄이 있는 파일(압축된 JSON 등)은 끔: 화면을 그릴 때마다 줄 전체를 다시 계산해
+            -- 1MB짜리 한 줄이면 키 입력마다 약 3초 걸림. 이 파일은 Vim 기본 문법 강조로 표시
+            disable = function(_, bufnr)
+                for _, line in ipairs(vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)) do
+                    if #line > 10000 then
+                        return true
+                    end
+                end
+                return false
+            end,
             -- additional_vim_regex_highlighting = false,
         },
 
