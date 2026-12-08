@@ -194,9 +194,21 @@ vim.api.nvim_create_user_command("Yank", function(cmd)
         return
     end
     out = vim.trim(out)
+    -- 출력이 없으면 (print를 빠뜨린 :Yank lua ... 등) 클립보드를 비우지 않음
+    if out == "" then
+        vim.notify("No output to copy", vim.log.levels.WARN)
+        return
+    end
     vim.fn.setreg("+", out)
-    local lines = select(2, out:gsub("\n", "")) + 1
-    vim.notify(lines == 1 and "Copied: " .. out or ("Copied %d lines"):format(lines))
+    -- 여러 줄이거나 한 줄에 다 안 들어가면 내용 대신 크기만 알림 (Press ENTER 프롬프트 방지)
+    local msg = "Copied: " .. out
+    if out:find("\n") or vim.fn.strdisplaywidth(msg) >= vim.v.echospace then
+        local lines = select(2, out:gsub("\n", "")) + 1
+        local chars = vim.fn.strchars(out)
+        msg = lines == 1 and ("Copied %d characters"):format(chars)
+            or ("Copied %d lines, %d characters"):format(lines, chars)
+    end
+    vim.notify(msg)
 end, { nargs = "+", complete = "command", desc = "Copy a command's output to the clipboard" })
 
 -- [6.1] 날짜/시간 입력 매핑 (입력 모드)
