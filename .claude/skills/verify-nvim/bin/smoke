@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# smoke: run the core assertion of every recipe in ../features/ through vnv,
+# in one fresh instance, and print PASS/FAIL per sub-feature.
+# Usage: smoke   (exit 1 if any check fails; evidence stays in the run dir)
+set -uo pipefail
+
+V="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)/vnv"
+fails=0
+
+RUN=$("$V" start main.c) || exit 1
+trap '"$V" stop "$RUN" >/dev/null' EXIT
+
+check() { # check <id> <lua chunk returning true> [seconds]
+	if "$V" wait "$RUN" "$2" "${3:-10}" >/dev/null 2>&1; then
+		echo "PASS $1"
+	else
+		echo "FAIL $1: $("$V" lua "$RUN" "${4:-return vim.fn.expand('%:t') .. ' mode=' .. vim.api.nvim_get_mode().mode}" 2>&1 | head -3 | tr '\n' ' ')"
+		"$V" screen "$RUN" "fail-$1" >/dev/null 2>&1
+		fails=$((fails + 1))
+	fi
+}
+k() { "$V" keys "$RUN" "$@"; }
+t() { "$V" type "$RUN" "$1"; }
+ex() { k :; t "$1"; k Enter; }
+picker='require("telescope.actions.state").get_current_picker(vim.api.nvim_get_current_buf())'
+client='for _, c in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do if c.name == "%s" and c.initialized then return true end end return false'
+only='local t = vim.lsp.get_clients({ bufnr = 0 }) return #t == 1 and t[1].name == "%s"'
+
+"$V" doctor "$RUN" >/dev/null && echo "PASS doctor" || { echo "FAIL doctor"; fails=$((fails + 1)); }
+
+# lsp.md
+check lsp-startup "$(printf "$client" clangd)" 30
+check lsp-startup-flags 'return table.concat(vim.lsp.get_clients({ bufnr = 0, name = "clangd" })[1].config.cmd, " "):find("--clang-tidy", 1, true) ~= nil'
+k 5G0fa
+k g d
+check lsp-definition 'local c = vim.api.nvim_win_get_cursor(0) return c[1] == 1 and c[2] == 4'
+
+# completion.md (still in main.c)
+k 5G O
+t ad
+check cmp-auto 'local e = require("cmp").visible() and require("cmp").get_entries()[1] return e ~= nil and e.completion_item.label:match("add") ~= nil and e.source.name == "nvim_lsp"'
+k Tab
+check cmp-tab 'return vim.api.nvim_get_current_line() == "    add"'
+k Enter
+check cmp-confirm 'return vim.api.nvim_get_current_line() == "    add(int a, int b)" and vim.api.nvim_get_mode().mode == "s"'
+k Escape Escape
+k u u u
+check cmp-restore 'return not vim.bo.modified'
+k :
+t chec
+check cmp-cmdline 'if not require("cmp").visible() then return false end local t = {} for _, e in ipairs(require("cmp").get_entries()) do t[#t + 1] = e.completion_item.label end return table.concat(t, ",") == "checkpath,checktime,checkhealth"'
+k Escape
+
+# lsp.md, later buffers
+for pair in app.py:pyright t.lua:lua_ls CMakeLists.txt:neocmake notes.md:marksman; do
+	ex "e ${pair%%:*}"
+	check "lsp-${pair##*:}" "$(printf "$client" "${pair##*:}")" 30
+	check "lsp-${pair##*:}-only" "$(printf "$only" "${pair##*:}")"
+done
+check lsp-settings 'local a = vim.lsp.get_clients({ name = "pyright" })[1].config.settings.python.analysis return a.diagnosticMode == "workspace" and a.autoSearchPaths and a.useLibraryCodeForTypes'
+
+# find-and-grep.md
+k , ,
+check find-files "local p = $picker if not p or p.prompt_title ~= 'Find Files' then return false end local r = {} for e in p.manager:iter() do r[#r + 1] = e.value end table.sort(r) return table.concat(r, ',') == '.hidden.txt,CMakeLists.txt,app.py,main.c,messy.lua,mixed_cr.txt,notes.md,sub/nested.txt,t.lua,trail.txt,x.patch'"
+t notes
+check find-narrow "local p = $picker return p ~= nil and p.manager:num_results() == 1" 5
+k Enter
+check find-open 'return vim.fn.expand("%:t") == "notes.md" and vim.bo.filetype == "markdown"'
+k , g
+check find-unrestricted "local p = $picker if not p then return false end for e in p.manager:iter() do if e.value == '.git/HEAD' then return true end end return false"
+k Escape
+k , /
+check grep-live-open 'return vim.bo.filetype == "TelescopePrompt"'
+t Neovim
+check grep-live "local p = $picker if not p or p.prompt_title ~= 'Live Grep' then return false end local r = {} for e in p.manager:iter() do r[#r + 1] = e.filename .. ':' .. e.lnum end return table.concat(r, ',') == 'notes.md:1,notes.md:3'"
+k Escape
+check grep-live-closed 'return vim.bo.filetype == "markdown"'
+k 3G0
+k , a g
+check grep-word "local p = $picker return p ~= nil and p.prompt_title == 'Find Word (Neovim)' and p.manager:num_results() == 2"
+k Escape
+check grep-word-closed 'return vim.bo.filetype == "markdown"'
+tick=$("$V" lua "$RUN" 'return vim.b.changedtick')
+ex 'Grep Neovim'
+check grep-command "local p = $picker return p ~= nil and p.prompt_title == 'Find Word (Neovim)' and p.manager:num_results() == 2"
+k Escape
+check grep-command-untouched "return vim.bo.filetype == 'markdown' and vim.b.changedtick == $tick and not vim.bo.modified"
+
+# buffers.md (from notes.md, left unmodified by the grep checks)
+k o
+t x
+k Escape
+ex enew
+k Q
+check buf-only 'local t = {} for _, b in ipairs(vim.api.nvim_list_bufs()) do if vim.bo[b].buflisted then t[#t + 1] = (vim.api.nvim_buf_get_name(b):match("[^/]*$")) .. (vim.bo[b].modified and "+" or "") end end table.sort(t) return vim.fn.expand("%") == "" and table.concat(t, ",") == ",notes.md+"' 10 'local t = {} for _, b in ipairs(vim.api.nvim_list_bufs()) do if vim.bo[b].buflisted then t[#t + 1] = vim.api.nvim_buf_get_name(b) end end return "cur=[" .. vim.fn.expand("%") .. "] " .. table.concat(t, ",")'
+
+# format-on-save.md
+W=$("$V" path "$RUN" work)
+for pair in "messy.lua:local y = { 1, 2 }\n" "trail.txt:a\n" "x.patch:@@ -1,2 +1,2 @@\n \n-a\n+b\n" "mixed_cr.txt:a\nb\n"; do
+	f=${pair%%:*}
+	want=${pair#*:}
+	ex "e $f"
+	check "fmt-$f-open" "return vim.fn.expand('%:t') == '$f'"
+	m=$("$V" lua "$RUN" 'local m = vim.uv.fs_stat(vim.fn.expand("%:p")).mtime return m.sec .. "." .. m.nsec')
+	ex w
+	check "fmt-$f-written" "local m = vim.uv.fs_stat(vim.fn.expand('%:p')).mtime return m.sec .. '.' .. m.nsec ~= '$m' and not vim.bo.modified"
+	if cmp -s "$W/$f" <(printf "$want"); then echo "PASS fmt-$f"; else echo "FAIL fmt-$f: $(od -An -c "$W/$f" | tr -s ' ' | tr -d '\n')"; fails=$((fails + 1)); fi
+done
+
+# startup-health.md
+ex checkhealth
+check health-open 'return vim.bo.filetype == "checkhealth" and vim.api.nvim_buf_line_count(0) > 50' 120
+check health-known 'local known = { "Go: not available", "cargo: not available", "luarocks: not available", "Ruby: not available",
+  "RubyGem: not available", "Composer: not available", "PHP: not available", "javac: not available", "java: not available",
+  "julia: not available", "pip: not available", "`tree-sitter` executable not found", "mini.icons", "overlaps with",
+  "True color support could not be detected", "vim.validate is deprecated", "libuv-watchdirs" }
+for _, l in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
+  if l:match("^%s*%- ") and l:find("ERROR") then return false end
+  if l:match("^%s*%- ") and l:find("WARNING") then
+    local ok = false
+    for _, k in ipairs(known) do if l:find(k, 1, true) then ok = true end end
+    if not ok then return false end
+  end
+end
+return true' 10 'local t = {} for _, l in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do if l:match("^%s*%- ") and (l:find("ERROR") or l:find("WARNING")) then t[#t + 1] = l end end return table.concat(t, " | "):sub(1, 400)'
+
+echo "evidence: $("$V" path "$RUN" evidence)"
+if [ "$fails" = 0 ]; then echo "smoke: all PASS"; else echo "smoke: $fails FAIL"; exit 1; fi

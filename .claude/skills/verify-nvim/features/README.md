@@ -33,7 +33,8 @@ Each feature file has an H1 title and one paragraph on the user-visible behavior
 - [Completion](./completion.md) covers the insert-mode menu from clangd, Tab and Enter confirmation, and `:` command-line completion.
 - [Format on save](./format-on-save.md) covers conform formatters, the whitespace-trim fallback, the diff exemption and CR stripping.
 - [Find and grep](./find-and-grep.md) covers Telescope find files, live grep and `:Grep`.
+- [Buffers](./buffers.md) covers `<S-q>` closing the other buffers.
 
 ## Not yet mapped
 
-lint (nvim-lint for cmake and markdown), render-markdown split preview (`<leader>mp`, `<leader>mr`), floating terminal (`<C-\>`, `<leader>t`), git (gitsigns hunks, `<F2>` lazygit, diffview), editing plugins (Comment, surround, autopairs, neogen), treesitter text objects, buffer keymaps (`<Tab>`, `<leader>q`, `<S-q>`, `<leader>n`), `<F5>`/`<F6>` date insert.
+lint (nvim-lint for cmake and markdown), render-markdown split preview (`<leader>mp`, `<leader>mr`), floating terminal (`<C-\>`, `<leader>t`), git (gitsigns hunks, `<F2>` lazygit, diffview), editing plugins (Comment, surround, autopairs, neogen), treesitter text objects, buffer keymaps (`<Tab>`, `<leader>q`, `<leader>n`), `<F5>`/`<F6>` date insert.

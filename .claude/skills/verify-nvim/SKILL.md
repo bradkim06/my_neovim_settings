@@ -129,6 +129,14 @@ $V stop $RUN
 
 `$V list` shows each run as UP, gone with scratch left, or stopped. Stop every run you started that is still UP.
 
+## Smoke run
+
+```sh
+.claude/skills/verify-nvim/bin/smoke
+```
+
+`smoke` starts one instance and runs the core check of every feature file in it. It prints one PASS or FAIL line per sub-feature and exits 1 on any FAIL, with a screen for each failure in the evidence dir. A full run takes about 30 s. Run it before you report a config change. When you add or change a recipe, change its check in `bin/smoke` too.
+
 ## Feature map
 
 Read [`features/README.md`](features/README.md) and the matching feature file before driving a feature. When a change alters what a feature does or how the user reaches it, update that file in the same change.
