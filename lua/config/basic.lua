@@ -199,6 +199,10 @@ vim.api.nvim_create_user_command("Yank", function(cmd)
         return
     end
     out = vim.trim(out)
+    -- :Yank !셸명령: Vim이 출력 앞에 찍는 ":!셸명령" 줄은 빼고 복사
+    if cmd.args:match("^%s*!") then
+        out = vim.trim((out:gsub("^:![^\n]*\n?", "")))
+    end
     -- 출력이 없으면 (print를 빠뜨린 :Yank lua ... 등) 클립보드를 비우지 않음
     if out == "" then
         vim.notify("No output to copy", vim.log.levels.WARN)
@@ -214,7 +218,18 @@ vim.api.nvim_create_user_command("Yank", function(cmd)
             or ("Copied %d lines, %d characters"):format(lines, chars)
     end
     vim.notify(msg)
-end, { nargs = "+", complete = "command", desc = "Copy a command's output to the clipboard" })
+end, {
+    nargs = "+",
+    -- 인자는 명령처럼 완성. 단 ! 뒤 셸 명령은 완성하지 않음 (WSL은 PATH의 Windows 폴더까지 뒤져 약 19초 멈춤)
+    complete = function(_, line)
+        local args = line:match("^%s*%a+%s+(.*)$") or ""
+        if args:match("^%s*!") then
+            return {}
+        end
+        return vim.fn.getcompletion(args, "cmdline")
+    end,
+    desc = "Copy a command's output to the clipboard",
+})
 
 -- [6.1] 날짜/시간 입력 매핑 (입력 모드)
 vim.keymap.set("i", "<F5>", '<C-R>=strftime("%Y-%m-%d")<cr>', {}) -- 현재 날짜 (YYYY-MM-DD)
