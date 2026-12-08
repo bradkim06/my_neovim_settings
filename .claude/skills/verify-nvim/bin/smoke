@@ -138,7 +138,9 @@ check buf-only-keeps-marks 'return vim.fn.expand("%:t") == "main.c" and vim.fn.l
 
 # format-on-save.md
 W=$("$V" path "$RUN" work)
-for pair in "messy.lua:local y = { 1, 2 }\n" "trail.txt:a\n" "x.patch:@@ -1,2 +1,2 @@\n \n-a\n+b\n" "mixed_cr.txt:a\nb\n"; do
+crlf_patch='@@ -1,2 +1,2 @@\n one\r\n-two\r\n+TWO\r\n' # a patch of a CRLF file: its CRs must survive
+"$V" save "$RUN" mkcrlfpatch -- sh -c "printf '$crlf_patch' > crlf.patch" >/dev/null
+for pair in "messy.lua:local y = { 1, 2 }\n" "trail.txt:a\n" "x.patch:@@ -1,2 +1,2 @@\n \n-a\n+b\n" "mixed_cr.txt:a\nb\n" "crlf.patch:$crlf_patch"; do
 	f=${pair%%:*}
 	want=${pair#*:}
 	ex "e $f"
