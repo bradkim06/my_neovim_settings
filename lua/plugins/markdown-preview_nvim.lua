@@ -16,8 +16,9 @@ local markdown_preview_nvim = {
     -------------------------------------------------------
     -- 플러그인 설치 후, 미리 빌드된 실행 파일(app/bin)을 GitHub 릴리스에서 받습니다.
     -- (yarn install은 yarn이 있어야 하고, 이 컴퓨터에는 yarn이 없음. 실행 파일이 있으면 node도 필요 없음)
-    -- install.sh는 다운로드에 실패해도 성공으로 끝나므로, 받은 파일이 없으면 ls로 빌드를 실패시킴
-    build = "cd app && ./install.sh && ls bin/markdown-preview-*",
+    -- install.sh는 다운로드에 실패해도 성공으로 끝나므로, 받은 파일이 없거나 덜 받아져
+    -- 실행되지 않으면 --version으로 빌드를 실패시킴
+    build = "cd app && ./install.sh && bin/markdown-preview-* --version",
     init = function()
         -- 마크다운 파일에 대해서만 미리보기 기능을 활성화합니다.
         vim.g.mkdp_filetypes = { "markdown" }
