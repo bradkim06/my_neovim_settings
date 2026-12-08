@@ -92,7 +92,9 @@ nvim_lspconfig.config = function()
             python = {
                 analysis = {
                     autoSearchPaths = true,
-                    diagnosticMode = "workspace",
+                    -- 열린 파일만 검사 (workspace는 루트 아래 .py를 모두 분석해 west/Zephyr 작업 공간에서
+                    -- CPU·메모리를 쓰고 진단 목록이 남의 스크립트로 넘침)
+                    diagnosticMode = "openFilesOnly",
                     useLibraryCodeForTypes = true,
                 },
             },

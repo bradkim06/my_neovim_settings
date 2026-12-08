@@ -92,7 +92,7 @@ for pair in app.py:pyright t.lua:lua_ls CMakeLists.txt:neocmake notes.md:marksma
 	check "lsp-${pair##*:}" "$(printf "$client" "${pair##*:}")" 30
 	check "lsp-${pair##*:}-only" "$(printf "$only" "${pair##*:}")"
 done
-check lsp-settings 'local a = vim.lsp.get_clients({ name = "pyright" })[1].config.settings.python.analysis return a.diagnosticMode == "workspace" and a.autoSearchPaths and a.useLibraryCodeForTypes'
+check lsp-settings 'local a = vim.lsp.get_clients({ name = "pyright" })[1].config.settings.python.analysis return a.diagnosticMode == "openFilesOnly" and a.autoSearchPaths and a.useLibraryCodeForTypes'
 
 # startup-health.md: t.lua, the second file on the command line, gets the same options as main.c
 ex "e t.lua"
