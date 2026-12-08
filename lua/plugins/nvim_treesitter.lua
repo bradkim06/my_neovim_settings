@@ -90,9 +90,9 @@ function M.config()
                     -- 클래스
                     ["ac"] = "@class.outer",
                     ["ic"] = "@class.inner",
-                    -- 매개변수
-                    ["ap"] = "@parameter.outer",
-                    ["ip"] = "@parameter.inner",
+                    -- 매개변수 (소문자 ap/ip는 Vim 기본 문단 객체로 남김: dap, yip, gqip)
+                    ["aP"] = "@parameter.outer",
+                    ["iP"] = "@parameter.inner",
                     -- 호출
                     ["aa"] = "@call.outer",
                     ["ia"] = "@call.inner",

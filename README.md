@@ -147,7 +147,7 @@ nvim   # 첫 실행 시 lazy.nvim과 플러그인, Mason이 LSP 서버를 자동
 |---|---|---|
 | `af` / `if` | x, o | 함수 바깥 / 안쪽 |
 | `ac` / `ic` | x, o | 클래스 |
-| `ap` / `ip` | x, o | 매개변수 |
+| `aP` / `iP` | x, o | 매개변수 (`ap` / `ip`는 Vim 기본 문단) |
 | `aa` / `ia` | x, o | 함수 호출 |
 | `ad` / `id` | x, o | 조건문 |
 | `al` / `il` | x, o | 반복문 |
@@ -159,7 +159,7 @@ nvim   # 첫 실행 시 lazy.nvim과 플러그인, Mason이 LSP 서버를 자동
 | `grn` / `grm` | x | 노드 단위 확장 / 축소 |
 | `grc` | x | scope 단위 확장 |
 
-예: `daf` 함수 삭제, `vic` 클래스 내부 선택, `cip` 매개변수 바꾸기
+예: `daf` 함수 삭제, `vic` 클래스 내부 선택, `ciP` 매개변수 바꾸기
 
 ### Git
 

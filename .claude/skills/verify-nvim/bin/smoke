@@ -35,6 +35,12 @@ k 5G0fa
 k g d
 check lsp-definition 'local c = vim.api.nvim_win_get_cursor(0) return c[1] == 1 and c[2] == 4'
 
+# nvim_treesitter.lua: ip is Vim's paragraph object again, and iP selects the parameter (from add on line 1)
+k y i p
+check textobj-paragraph 'return vim.fn.getregtype("\"") == "V" and vim.fn.getreg("\"") == vim.fn.getline(1) .. "\n"' 10 'return vim.fn.getregtype("\"") .. " [" .. vim.fn.getreg("\"") .. "]"'
+k y i P
+check textobj-parameter 'return vim.fn.getreg("\"") == "int a"' 10 'return vim.fn.getregtype("\"") .. " [" .. vim.fn.getreg("\"") .. "]"'
+
 # completion.md (still in main.c)
 k 5G O
 t ad
