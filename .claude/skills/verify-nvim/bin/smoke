@@ -157,8 +157,11 @@ done
 # Skipped outside WSL and when win32yank.exe is on PATH (init.lua then picks win32yank).
 wsl=$("$V" lua "$RUN" 'return vim.fn.has("wsl") == 1 and vim.fn.executable("win32yank.exe") == 0')
 provider=$("$V" lua "$RUN" 'return type(vim.g.clipboard) == "table" and vim.g.clipboard.name or ""')
-if [ "$wsl" != true ]; then
+if [ "$wsl" = false ]; then
 	echo "SKIP clip-paste: not WSL, or win32yank.exe is on PATH"
+elif [ "$wsl" != true ]; then
+	echo "FAIL clip-paste: could not ask Neovim about WSL: $wsl"
+	fails=$((fails + 1))
 elif [ "$provider" != WslClipboard ]; then
 	echo "FAIL clip-paste: on WSL without win32yank the provider should be WslClipboard, got '$provider'"
 	fails=$((fails + 1))
