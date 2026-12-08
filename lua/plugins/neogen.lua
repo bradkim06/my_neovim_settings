@@ -4,16 +4,10 @@
 local neogen = {
     "danymat/neogen", -- Neogen: 코드 주석 및 문서 자동 생성을 위한 플러그인
     dependencies = "nvim-treesitter/nvim-treesitter", -- 문서 생성에 도움을 주는 Treesitter 의존성
+    cmd = "Neogen", -- :Neogen 실행 시 로드
     config = function()
         -- Neogen 플러그인 기본 설정
         require("neogen").setup({
-            -------------------------------------------------------
-            -- 언어별 문서화 설정
-            -------------------------------------------------------
-            languages = {
-                -- C++의 Doxygen 스타일 문서화를 위해 Neogen의 C++ 설정을 사용
-                ["cpp.doxygen"] = require("neogen.configurations.cpp"),
-            },
             -------------------------------------------------------
             -- 사용할 스니펫 엔진 설정
             -------------------------------------------------------
