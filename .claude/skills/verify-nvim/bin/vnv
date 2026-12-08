@@ -336,6 +336,13 @@ cmd_stop() {
 	# The TUI client, the editor server and what the server spawned (LSP servers, linters).
 	pids="$(cat "$S/nvim.pid" 2>/dev/null || true) $server"
 	[ -z "$server" ] || pids="$pids $(descendants "$server" | tr '\n' ' ')"
+	# After a WSL restart the saved pids can belong to other processes: keep only those
+	# started with this run's XDG_STATE_HOME (the client, the server and its children).
+	local ours=""
+	for p in $pids; do
+		tr '\0' '\n' 2>/dev/null <"/proc/$p/environ" | grep -qxF "XDG_STATE_HOME=$S/state" && ours="$ours $p"
+	done
+	pids=$ours
 	tm kill-server 2>/dev/null || true
 	# The server writes shada and stops LSP clients on its way out: give it 10 s.
 	for i in $(seq 1 100); do
