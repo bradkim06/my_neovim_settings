@@ -18,6 +18,7 @@ lua/config/basic.lua     터미널용 옵션 · 키맵 · autocmd
 lua/config/vscode.lua    VSCode용 옵션 · 키맵
 lua/plugins/*.lua        플러그인별 설정 (plugin.lua에서 require 하는 것만 활성)
 lazy-lock.json           플러그인 버전 고정 (:Lazy restore 로 복원)
+lazy-lock-vscode.json    VSCode용 플러그인 버전 고정 (VSCode에서 처음 설치할 때 생성)
 ```
 
 ## 설치

@@ -34,4 +34,7 @@ require("lazy").setup({
     require("plugins.nvim_cmp"), -- 자동 완성
     require("plugins.neogen"), -- 문서 주석 자동 생성
     require("plugins.nvim_lint"), -- 코드 린팅
+}, {
+    -- 터미널용 lazy-lock.json을 덮어쓰지 않도록 VSCode용 lock 파일을 따로 사용
+    lockfile = vim.fn.stdpath("config") .. "/lazy-lock-vscode.json",
 })
