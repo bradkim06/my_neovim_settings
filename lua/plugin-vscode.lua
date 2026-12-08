@@ -2,8 +2,8 @@
 -- Lazy.nvim 플러그인 매니저 설정 및 플러그인 목록 (VSCode용)
 -----------------------------------------------------------
 
--- lazy.nvim 설치 로직 (기존과 동일)
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+-- lazy.nvim 설치 로직 (lazy.nvim도 아래 root인 lazy-vscode 폴더에 따로 설치)
+local lazypath = vim.fn.stdpath("data") .. "/lazy-vscode/lazy.nvim"
 
 if not vim.uv.fs_stat(lazypath) then
     vim.fn.system({
