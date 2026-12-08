@@ -97,6 +97,11 @@ k :
 t chec
 check cmp-cmdline 'if not require("cmp").visible() then return false end local t = {} for _, e in ipairs(require("cmp").get_entries()) do t[#t + 1] = e.completion_item.label end return table.concat(t, ",") == "checkpath,checktime,checkhealth"'
 k Escape
+# nvim_cmp.lua ignore_cmds "!": :! opens no menu (completing shell commands scans the Windows PATH on WSL, ~19 s)
+k :
+t '!'
+check cmp-cmdline-bang 'return not require("cmp").visible()'
+k Escape
 
 # lsp.md, later buffers
 for pair in app.py:pyright t.lua:lua_ls CMakeLists.txt:neocmake notes.md:marksman; do

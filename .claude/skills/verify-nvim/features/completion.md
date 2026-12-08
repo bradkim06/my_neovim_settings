@@ -13,6 +13,7 @@ In insert mode, nvim-cmp opens a menu as the user types, with LSP candidates fir
 - `cmp-tab-cleared-snippet` makes `<Tab>` indent a line whose snippet was just cleared with `<C-u>` in insert mode.
 - `cmp-tab-s-snippet` makes `<Tab>` indent when `S` and `<Tab>` arrive together on a snippet line, as from a macro or `.`.
 - `cmp-cmdline` opens the menu on `:` with matching command names, and `<Tab>` fills one in.
+- `cmp-cmdline-bang` keeps the menu shut after `:!`. Completing shell commands scans every PATH folder, and on WSL the Windows folders made Nvim hang for about 19 s.
 
 ## How to get to it (user POV)
 

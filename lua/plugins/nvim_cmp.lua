@@ -217,7 +217,9 @@ function M.config()
             {
                 name = "cmdline",
                 option = {
-                    ignore_cmds = { "Man" },
+                    -- ! (셸 명령)는 플러그인 기본값대로 뺌: 넣으면 :! 를 치는 순간 PATH의 실행 파일을
+                    -- 모두 찾는데, WSL은 PATH에 Windows 폴더가 있어 약 19초 멈춤
+                    ignore_cmds = { "Man", "!" },
                 },
             },
         }),
