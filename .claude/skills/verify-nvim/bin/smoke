@@ -155,9 +155,13 @@ done
 # init.lua WslClipboard: the paste command passes text with braces and Korean through intact.
 # It runs the configured command with a literal in place of Get-Clipboard; the clipboard is not touched.
 # Skipped outside WSL and when win32yank.exe is on PATH (init.lua then picks win32yank).
+wsl=$("$V" lua "$RUN" 'return vim.fn.has("wsl") == 1 and vim.fn.executable("win32yank.exe") == 0')
 provider=$("$V" lua "$RUN" 'return type(vim.g.clipboard) == "table" and vim.g.clipboard.name or ""')
-if [ "$provider" != WslClipboard ]; then
-	echo "SKIP clip-paste: clipboard provider is '$provider', not WslClipboard"
+if [ "$wsl" != true ]; then
+	echo "SKIP clip-paste: not WSL, or win32yank.exe is on PATH"
+elif [ "$provider" != WslClipboard ]; then
+	echo "FAIL clip-paste: on WSL without win32yank the provider should be WslClipboard, got '$provider'"
+	fails=$((fails + 1))
 else
 	mapfile -t argv < <("$V" lua "$RUN" 'return table.concat(vim.g.clipboard.paste["+"], "\n")')
 	want='if [ x ]; then { a{0}b; } 한글'
