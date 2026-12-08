@@ -201,7 +201,12 @@ local function rename_file()
     if new_name == "" or new_name == old_name then
         return
     end
-    vim.cmd.saveas(vim.fn.fnameescape(new_name)) -- 새 이름으로 저장
+    -- 새 이름으로 저장 (이미 있는 파일이나 없는 폴더면 오류만 알리고 그만둠)
+    local ok, err = pcall(vim.cmd.saveas, vim.fn.fnameescape(new_name))
+    if not ok then
+        vim.notify(err, vim.log.levels.ERROR)
+        return
+    end
     if vim.fn.delete(old_path) ~= 0 then -- 이전 파일 삭제 (셸 미사용)
         vim.notify("Failed to delete " .. old_path, vim.log.levels.ERROR)
     end
