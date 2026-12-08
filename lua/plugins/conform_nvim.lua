@@ -33,7 +33,7 @@ conform_nvim.config = function()
             -- *.jsonc 파일: prettier는 끝 쉼표를 붙이고 jsonls는 그 쉼표를 경고하므로 끝 쉼표 없이 포맷
             jsonc = function(bufnr)
                 if vim.api.nvim_buf_get_name(bufnr):match("%.jsonc$") then
-                    return { "prettier_jsonc" }
+                    return { "prettierd_jsonc", "prettier_jsonc", stop_after_first = true }
                 end
                 return { "prettierd", "prettier", stop_after_first = true }
             end,
@@ -51,6 +51,8 @@ conform_nvim.config = function()
         },
 
         formatters = {
+            -- prettierd는 파일 이름 뒤에 오는 옵션만 받음
+            prettierd_jsonc = { inherit = "prettierd", append_args = { "--trailing-comma=none" } },
             prettier_jsonc = { inherit = "prettier", prepend_args = { "--trailing-comma", "none" } },
         },
 
