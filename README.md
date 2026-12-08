@@ -204,6 +204,8 @@ UI 계열(telescope, lualine, LSP, cmp UI 등)은 VSCode가 담당하고, 편집
 (treesitter, Comment, surround, todo-comments, lastplace 등)과 위의 일반 키맵 일부
 (`<Tab>`, `<leader>q`, `<C-a>`, `*`/`#`, `<F5>`/`<F6>`)만 동일하게 동작합니다.
 파일 이름 변경은 VSCode 탐색기의 `F2`를 사용하세요.
+플러그인은 터미널(`~/.local/share/nvim/lazy`)과 따로 `~/.local/share/nvim/lazy-vscode`에 설치되므로,
+한쪽의 `:Lazy clean`/`update`가 다른 쪽에 영향을 주지 않습니다.
 
 ## 유지보수
 
