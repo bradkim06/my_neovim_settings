@@ -149,12 +149,16 @@ k Enter
 # this poll while main.c still existed, before the delete, so file checks alone sometimes passed
 check rename-same-file 'return vim.fn.execute("messages"):find("Same file as main.c: not renamed", 1, true) ~= nil and vim.fn.filereadable("main.c") == 1 and vim.fn.expand("%:t") == "main.c" and vim.api.nvim_get_mode().mode == "n"' 10 'return "readable=" .. vim.fn.filereadable("main.c") .. " cur=[" .. vim.fn.expand("%:t") .. "] mode=" .. vim.api.nvim_get_mode().mode'
 
-# toggleterm.lua: inside the float, <C-\><C-n> enters normal mode and <C-\> alone still closes it
+# toggleterm.lua: inside the float, <C-\><C-n> enters normal mode, <C-\><C-o> waits for one command,
+# and <C-\> alone still closes it
 k , t
 check term-open 'return vim.bo.filetype == "toggleterm" and vim.api.nvim_get_mode().mode == "t"'
 k 'C-\' C-n
 check term-normal 'return vim.bo.filetype == "toggleterm" and vim.api.nvim_get_mode().mode == "nt"' 10 'return vim.bo.filetype .. " mode=" .. vim.api.nvim_get_mode().mode'
 k i
+k 'C-\' C-o
+check term-one-command 'return vim.bo.filetype == "toggleterm" and vim.api.nvim_get_mode().mode == "ntT"' 10 'return vim.bo.filetype .. " mode=" .. vim.api.nvim_get_mode().mode'
+k Escape
 k 'C-\'
 check term-close 'return vim.bo.filetype ~= "toggleterm" and #vim.api.nvim_tabpage_list_wins(0) == 1' 10 'return vim.bo.filetype .. " wins=" .. #vim.api.nvim_tabpage_list_wins(0)'
 
