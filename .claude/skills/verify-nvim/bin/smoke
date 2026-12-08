@@ -124,6 +124,10 @@ ex enew
 k Q
 check buf-only 'local t = {} for _, b in ipairs(vim.api.nvim_list_bufs()) do if vim.bo[b].buflisted then t[#t + 1] = (vim.api.nvim_buf_get_name(b):match("[^/]*$")) .. (vim.bo[b].modified and "+" or "") end end table.sort(t) return vim.fn.expand("%") == "" and table.concat(t, ",") == ",notes.md+"' 10 'local t = {} for _, b in ipairs(vim.api.nvim_list_bufs()) do if vim.bo[b].buflisted then t[#t + 1] = vim.api.nvim_buf_get_name(b) end end return "cur=[" .. vim.fn.expand("%") .. "] " .. table.concat(t, ",")'
 
+# buffers.md: a buffer closed by Q keeps its marks, so main.c reopens on line 5 (restore-file left it there)
+ex "e main.c"
+check buf-only-keeps-marks 'return vim.fn.expand("%:t") == "main.c" and vim.fn.line(".") == 5' 10 'return vim.fn.expand("%:t") .. " line=" .. vim.fn.line(".")'
+
 # format-on-save.md
 W=$("$V" path "$RUN" work)
 for pair in "messy.lua:local y = { 1, 2 }\n" "trail.txt:a\n" "x.patch:@@ -1,2 +1,2 @@\n \n-a\n+b\n" "mixed_cr.txt:a\nb\n"; do

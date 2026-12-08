@@ -110,7 +110,7 @@ vim.api.nvim_create_user_command("BufOnly", function()
     local current = vim.api.nvim_get_current_buf()
     for _, buf in ipairs(vim.api.nvim_list_bufs()) do
         if buf ~= current and vim.bo[buf].buflisted then
-            pcall(vim.api.nvim_buf_delete, buf, {})
+            pcall(vim.cmd.bdelete, buf) -- :bdelete는 마크·점프 기록을 남김 (nvim_buf_delete는 :bwipeout처럼 지움)
         end
     end
 end, {})
