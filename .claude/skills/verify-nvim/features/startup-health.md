@@ -52,6 +52,8 @@ Two more came up in a run that had also opened `app.py`, `t.lua`, `CMakeLists.tx
 - 1 from `vim.deprecated`: `vim.validate`.
 - 1 from `vim.lsp`: libuv-watchdirs.
 
+One more comes up once completion has run in `app.py`: `vim.str_byteindex` is deprecated. nvim-cmp calls it (`cmp/utils/misc.lua`, `cmp/types/lsp.lua`), on the pyright path but not on the clangd one.
+
 A warning outside this list is a regression unless the change under test explains it.
 
 ## Gotchas

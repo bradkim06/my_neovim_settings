@@ -104,6 +104,16 @@ ex "e main.c"
 check restore-file 'return vim.fn.expand("%:t") == "main.c" and vim.fn.line(".") == 5'
 ex "e COMMIT_EDITMSG"
 check restore-commitmsg 'return vim.bo.filetype == "gitcommit" and vim.fn.line(".") == 1' 10 'return vim.bo.filetype .. " line=" .. vim.fn.line(".")'
+
+# basic.lua CodeNoAutoWrap: typing past textwidth=80 keeps a python code line whole
+ex "e app.py"
+n0=$("$V" lua "$RUN" 'return vim.api.nvim_buf_line_count(0)')
+k G o
+t 'message = "this is a long message string that will definitely exceed the eighty limit"'
+k Escape
+check wrap-code "return vim.api.nvim_buf_line_count(0) == $n0 + 1" 10 'return vim.inspect(vim.api.nvim_buf_get_lines(0, -3, -1, false))'
+ex "e!"
+check wrap-code-restore 'return not vim.bo.modified'
 ex "e notes.md"
 
 # buffers.md (from notes.md, left unmodified by the grep checks)
@@ -133,7 +143,8 @@ check health-open 'return vim.bo.filetype == "checkhealth" and vim.api.nvim_buf_
 check health-known 'local known = { "Go: not available", "cargo: not available", "luarocks: not available", "Ruby: not available",
   "RubyGem: not available", "Composer: not available", "PHP: not available", "javac: not available", "java: not available",
   "julia: not available", "pip: not available", "`tree-sitter` executable not found", "mini.icons", "overlaps with",
-  "True color support could not be detected", "vim.validate is deprecated", "libuv-watchdirs" }
+  "True color support could not be detected", "vim.validate is deprecated", "libuv-watchdirs",
+  "vim.str_byteindex is deprecated" }
 for _, l in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
   if l:match("^%s*%- ") and l:find("ERROR") then return false end
   if l:match("^%s*%- ") and l:find("WARNING") then
