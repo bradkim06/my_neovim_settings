@@ -58,7 +58,7 @@ set.undofile = true -- 언두 파일 활성화
 set.nrformats = "" -- 모든 숫자를 10진법으로 처리 (선행 0 무시)
 set.textwidth = 80 -- 자동 줄바꿈 기준 길이 80자
 set.colorcolumn = "80" -- 수직 컬럼 표시 (80자 위치)
--- 아래 파일 형식은 ftplugin이 없거나 formatoptions의 t를 빼지 않아 80자를 넘기면 코드 줄까지 자동으로 바뀜
+-- 아래 파일 형식은 ftplugin이 formatoptions의 t를 빼지 않아 80자를 넘기면 코드 줄까지 자동으로 바뀜
 -- (문자열 중간이 잘리기도 함). C·Lua처럼 주석만 자동 줄바꿈. dts는 Zephyr 디바이스 트리(.dts, .overlay)
 vim.api.nvim_create_autocmd("FileType", {
     group = vim.api.nvim_create_augroup("CodeNoAutoWrap", { clear = true }),
