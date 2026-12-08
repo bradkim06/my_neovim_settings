@@ -30,13 +30,9 @@ conform_nvim.config = function()
             markdown = { "prettier" },
             -- JSON 및 JSONC 파일: prettierd 우선, 없으면 prettier
             json = { "prettierd", "prettier", stop_after_first = true },
-            -- *.jsonc 파일: prettier는 끝 쉼표를 붙이고 jsonls는 그 쉼표를 경고하므로 끝 쉼표 없이 포맷
-            jsonc = function(bufnr)
-                if vim.api.nvim_buf_get_name(bufnr):match("%.jsonc$") then
-                    return { "prettierd_jsonc", "prettier_jsonc", stop_after_first = true }
-                end
-                return { "prettierd", "prettier", stop_after_first = true }
-            end,
+            -- jsonc (*.json도 basic.lua에서 jsonc로 인식): prettier는 *.jsonc에 끝 쉼표를 붙이고 jsonls는
+            -- 그 쉼표를 경고하므로 끝 쉼표 없이 포맷 (*.json에는 이 옵션이 아무 영향 없음)
+            jsonc = { "prettierd_jsonc", "prettier_jsonc", stop_after_first = true },
             -- "_" 파일 타입: 별도의 포매터가 없는 파일에 대해 trim_whitespace 실행
             -- (패치와 바이너리 제외. 패치의 공백·CR은 내용의 일부)
             ["_"] = function(bufnr)
