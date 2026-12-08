@@ -10,6 +10,7 @@ In insert mode, nvim-cmp opens a menu as the user types, with LSP candidates fir
 - `cmp-tab-in-snippet` makes `<Tab>` inside that snippet select the next placeholder, `int b`.
 - `cmp-tab-outside-snippet` makes `<Tab>` on another line indent, after the user leaves that snippet with `<Esc>`.
 - `cmp-tab-deleted-snippet` makes `<Tab>` stay on a line whose snippet text was removed with `u`, instead of jumping to where the snippet was.
+- `cmp-tab-cleared-snippet` makes `<Tab>` indent a line whose snippet was just cleared with `S`.
 - `cmp-cmdline` opens the menu on `:` with matching command names, and `<Tab>` fills one in.
 
 ## How to get to it (user POV)
@@ -40,4 +41,5 @@ Preconditions:
 - clangd also offers macros from system headers (`BUS_ADRALN`, `SEGV_ADIDERR`), so assert on the first entry, not on the count.
 - A single matching candidate makes `<Tab>` confirm at once, without selecting first. With `ad` there are several.
 - LuaSnip keeps a snippet active after the user leaves it. `<Tab>` and `<S-Tab>` use `locally_jumpable`, so they jump only while the cursor is on the snippet's lines. With `jumpable`, `<Tab>` anywhere in the buffer jumped back into the old snippet.
-- A snippet whose text is removed (`u`, `dd`) keeps its rows until LuaSnip checks it. `delete_check_events = "TextChanged"` removes it after the change. Without it, `<Tab>` on those rows still jumped to the removed snippet.
+- A snippet whose text is removed keeps its rows until LuaSnip checks it, and `<Tab>` on those rows jumped to the removed snippet. `delete_check_events` names when LuaSnip checks: `TextChanged` after `u` or `dd`, `InsertEnter` after `S` or `cc`, `TextChangedI` after `<C-u>` or `<BS>` in insert mode.
+- `TextChangedI` fires only when no typed keys are waiting. `vnv keys $RUN A C-u Tab` sends all three in one write, so `<Tab>` comes before the check. To drive that case, send each key with its own `vnv keys` and wait 0.3 s between them.

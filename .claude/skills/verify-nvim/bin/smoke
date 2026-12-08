@@ -57,6 +57,18 @@ check cmp-restore 'return not vim.bo.modified'
 k 5G A Tab
 check cmp-tab-deleted-snippet 'local c = vim.api.nvim_win_get_cursor(0) return c[1] == 5 and c[2] == 21' 10 'local c = vim.api.nvim_win_get_cursor(0) return "row=" .. c[1] .. " col=" .. c[2]'
 k Escape Escape
+# a fresh snippet whose line is cleared with S is dropped at once, so <Tab> indents there
+k 5G O
+t ad
+# in one smoke run the menu did not open here by itself (cause not found), so open it with <C-Space>
+k C-Space
+check cmp-cleared-menu 'return require("cmp").visible()'
+k Tab Enter
+k Escape Escape S Tab
+check cmp-tab-cleared-snippet 'return vim.fn.line(".") == 5 and vim.api.nvim_get_current_line() == "        "' 10 'return "line=" .. vim.fn.line(".") .. " [" .. vim.api.nvim_get_current_line() .. "]"'
+k Escape
+ex 'e!'
+check cmp-cleared-restore 'return not vim.bo.modified'
 k :
 t chec
 check cmp-cmdline 'if not require("cmp").visible() then return false end local t = {} for _, e in ipairs(require("cmp").get_entries()) do t[#t + 1] = e.completion_item.label end return table.concat(t, ",") == "checkpath,checktime,checkhealth"'
