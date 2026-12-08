@@ -201,6 +201,14 @@ local function rename_file()
     if new_name == "" or new_name == old_name then
         return
     end
+    -- 같은 파일의 다른 이름이면 그만둠 (./a.c, 대소문자를 구분하지 않는 /mnt/c에서 A.c → a.c):
+    -- 저장한 뒤 이전 파일을 지우면 그 파일 자체가 사라짐
+    local old_stat = vim.uv.fs_stat(old_path)
+    local new_stat = vim.uv.fs_stat(vim.fn.fnamemodify(new_name, ":p"))
+    if old_stat and new_stat and old_stat.dev == new_stat.dev and old_stat.ino == new_stat.ino then
+        vim.notify("Same file as " .. old_name .. ": not renamed", vim.log.levels.WARN)
+        return
+    end
     -- 새 이름으로 저장 (이미 있는 파일이나 없는 폴더면 오류만 알리고 그만둠)
     local ok, err = pcall(vim.cmd.saveas, vim.fn.fnameescape(new_name))
     if not ok then
