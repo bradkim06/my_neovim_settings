@@ -155,8 +155,10 @@ vim.api.nvim_create_autocmd("BufReadPost", {
     pattern = "*",
     callback = function(event)
         -- 커밋 메시지 등은 항상 첫 줄에서 시작
+        -- (이 autocmd는 파일 형식 감지보다 먼저 실행되므로 형식을 직접 판별)
         local ignore_ft = { gitcommit = true, gitrebase = true, svn = true, hgcommit = true }
-        if ignore_ft[vim.bo[event.buf].filetype] or vim.bo[event.buf].buftype ~= "" then
+        local ft = vim.filetype.match({ buf = event.buf }) or vim.bo[event.buf].filetype
+        if ignore_ft[ft] or vim.bo[event.buf].buftype ~= "" then
             return
         end
         local mark = vim.api.nvim_buf_get_mark(0, '"')
