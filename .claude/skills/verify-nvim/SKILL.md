@@ -77,7 +77,7 @@ If doctor reports that RPC did not answer, Neovim is sitting at a prompt (hit-en
 
 ## Drive
 
-- **`vnv keys RUN <keys...>`** uses tmux `send-keys` syntax. Each argument is a key name when it is one (`Enter`, `Escape`, `Tab`, `BSpace`, `C-w`, `F5`) and literal text otherwise. Leader is `,`, so `$V keys $RUN , ,` opens find files. Send a whole mapping in one call, because a lone `,` opens the which-key popup after `timeoutlen`.
+- **`vnv keys RUN <keys...>`** uses tmux `send-keys` syntax. Each argument is a key name when it is one (`Enter`, `Escape`, `Tab`, `BSpace`, `C-w`, `F5`) and literal text otherwise. Leader is `,`, so `$V keys $RUN , ,` opens find files. Send a whole mapping in one call, because a lone `,` opens the which-key popup after `timeoutlen`. For a Shift+letter mapping such as `<S-q>`, send the uppercase letter (`Q`). tmux sends `S-q` as `q`, which starts macro recording and leaves Neovim waiting for a register.
 - **`vnv type RUN 'text'`** types one character every 80 ms. Use it for anything typed into insert mode, the command line or a picker prompt. `keys -l` delivers the characters in a single terminal write, and nvim-cmp then opens no completion menu. A command looks like `$V keys $RUN :`, then `$V type $RUN 'e app.py'`, then `$V keys $RUN Enter`.
 - **`vnv wait RUN '<lua>' [seconds]`** polls every 250 ms until the chunk returns `true`. The default limit is 30 s. Follow every key that starts async work with a wait on its observable end state, rather than a sleep.
 - **`vnv lua RUN '<lua>'`** prints the chunk's return value. Tables print through `vim.inspect`, and `nil` prints as `nil`. A Lua error exits 2 with the traceback. An RPC timeout exits 124 and means a prompt is open.

@@ -79,11 +79,13 @@ end
 return true'
 
 wait_for() { # wait_for <chunk> <seconds>
-	local chunk=$1 secs=$2 deadline out
+	local chunk=$1 secs=$2 deadline out rc
 	deadline=$((SECONDS + secs))
 	while [ "$SECONDS" -lt "$deadline" ]; do
-		out=$(rpc "local ok, v = pcall(function() $chunk end) if not ok then return 'error: ' .. tostring(v) end return v == true") || true
+		rc=0
+		out=$(rpc "local ok, v = pcall(function() $chunk end) if not ok then return 'error: ' .. tostring(v) end return v == true") || rc=$?
 		[ "$out" = "true" ] && return 0
+		[ "$rc" = 124 ] && out="RPC timed out: nvim is at a prompt or waiting for the rest of a key sequence. Run: vnv screen $RUN <name>"
 		sleep 0.25
 	done
 	echo "vnv: timed out after ${secs}s, last result: $out" >&2
