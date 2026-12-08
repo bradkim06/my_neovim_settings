@@ -136,6 +136,13 @@ check buf-only 'local t = {} for _, b in ipairs(vim.api.nvim_list_bufs()) do if 
 ex "e main.c"
 check buf-only-keeps-marks 'return vim.fn.expand("%:t") == "main.c" and vim.fn.line(".") == 5' 10 'return vim.fn.expand("%:t") .. " line=" .. vim.fn.line(".")'
 
+# basic.lua rename_file: <leader>n onto the same file spelled another way keeps the file (it used to delete it)
+k , n
+k C-u
+t './main.c'
+k Enter
+check rename-same-file 'return vim.fn.filereadable("main.c") == 1 and vim.fn.expand("%:t") == "main.c" and vim.api.nvim_get_mode().mode == "n"' 10 'return "readable=" .. vim.fn.filereadable("main.c") .. " cur=[" .. vim.fn.expand("%:t") .. "] mode=" .. vim.api.nvim_get_mode().mode'
+
 # format-on-save.md
 W=$("$V" path "$RUN" work)
 crlf_patch='@@ -1,2 +1,2 @@\n one\r\n-two\r\n+TWO\r\n' # a patch of a CRLF file: its CRs must survive
