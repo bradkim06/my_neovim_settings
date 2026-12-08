@@ -96,8 +96,15 @@ vim.keymap.set("n", "<leader>vl", ":edit " .. vim.fn.stdpath("config") .. "/lua/
 vim.keymap.set("n", "<leader>vs", "<cmd>source %<cr>", { silent = true, desc = "Source current file" })
 
 -- [4.2] 버퍼 관리 매핑
--- 현재 버퍼만 남기고 모두 닫기
-vim.cmd('command! BufOnly silent! execute "%bd|e#|bd#"')
+-- 현재 버퍼만 남기고 모두 닫기 (저장하지 않은 버퍼는 남김)
+vim.api.nvim_create_user_command("BufOnly", function()
+    local current = vim.api.nvim_get_current_buf()
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if buf ~= current and vim.bo[buf].buflisted then
+            pcall(vim.api.nvim_buf_delete, buf, {})
+        end
+    end
+end, {})
 vim.keymap.set("n", "<S-q>", ":BufOnly<CR>", opts)
 -- 현재 버퍼 닫기
 vim.keymap.set("n", "<leader>q", ":bd<CR>", opts)
