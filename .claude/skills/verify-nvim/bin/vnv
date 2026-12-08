@@ -259,9 +259,11 @@ cmd_keys() {
 cmd_type() {
 	paths "$1"
 	[ $# -ge 2 ] || die "no text given"
-	local s=$2 i
+	local s=$2 i c
 	for ((i = 0; i < ${#s}; i++)); do
-		tm send-keys -t v -l "${s:i:1}"
+		c=${s:i:1}
+		[ "$c" = ";" ] && c='\;' # a lone ; is a tmux command separator
+		tm send-keys -t v -l "$c"
 		sleep 0.08
 	done
 	log "type $(printf '%q' "$s")"
