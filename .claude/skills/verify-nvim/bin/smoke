@@ -188,5 +188,14 @@ for _, l in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
 end
 return true' 10 'local t = {} for _, l in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do if l:match("^%s*%- ") and (l:find("ERROR") or l:find("WARNING")) then t[#t + 1] = l end end return table.concat(t, " | "):sub(1, 400)'
 
-echo "evidence: $("$V" path "$RUN" evidence)"
+# vnv stop compares lazy-lock.json, parsers and Mason packages with the start snapshot: show its verdict
+E=$("$V" path "$RUN" evidence)
+trap - EXIT
+while IFS= read -r l; do
+	case $l in
+	PASS* | NOTE*) echo "$l" ;;
+	FAIL*) echo "$l"; fails=$((fails + 1)) ;;
+	esac
+done < <("$V" stop "$RUN")
+echo "evidence: $E"
 if [ "$fails" = 0 ]; then echo "smoke: all PASS"; else echo "smoke: $fails FAIL"; exit 1; fi
