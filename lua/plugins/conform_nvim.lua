@@ -30,7 +30,13 @@ conform_nvim.config = function()
             markdown = { "prettier" },
             -- JSON 및 JSONC 파일: prettierd 우선, 없으면 prettier
             json = { "prettierd", "prettier", stop_after_first = true },
-            jsonc = { "prettierd", "prettier", stop_after_first = true },
+            -- *.jsonc 파일: prettier는 끝 쉼표를 붙이고 jsonls는 그 쉼표를 경고하므로 끝 쉼표 없이 포맷
+            jsonc = function(bufnr)
+                if vim.api.nvim_buf_get_name(bufnr):match("%.jsonc$") then
+                    return { "prettier_jsonc" }
+                end
+                return { "prettierd", "prettier", stop_after_first = true }
+            end,
             -- "_" 파일 타입: 별도의 포매터가 없는 파일에 대해 trim_whitespace 실행 (diff, 바이너리 제외)
             ["_"] = function(bufnr)
                 if vim.bo[bufnr].filetype == "diff" or vim.bo[bufnr].binary then
@@ -42,6 +48,10 @@ conform_nvim.config = function()
             bash = { "shfmt" },
             -- 추가: zsh 파일에 shfmt 사용
             zsh = { "shfmt" },
+        },
+
+        formatters = {
+            prettier_jsonc = { inherit = "prettier", prepend_args = { "--trailing-comma", "none" } },
         },
 
         -----------------------------------------------------------
