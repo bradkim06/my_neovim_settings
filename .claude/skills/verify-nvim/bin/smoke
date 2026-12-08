@@ -202,7 +202,7 @@ check health-open 'return vim.bo.filetype == "checkhealth" and vim.api.nvim_buf_
 check health-known 'local known = { "Go: not available", "cargo: not available", "luarocks: not available", "Ruby: not available",
   "RubyGem: not available", "Composer: not available", "PHP: not available", "javac: not available", "java: not available",
   "julia: not available", "pip: not available", "`tree-sitter` executable not found", "mini.icons", "overlaps with",
-  "True color support could not be detected", "vim.validate is deprecated", "libuv-watchdirs",
+  "True color support could not be detected", "vim.validate is deprecated",
   "vim.str_byteindex is deprecated" }
 for _, l in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
   if l:match("^%s*%- ") and l:find("ERROR") then return false end

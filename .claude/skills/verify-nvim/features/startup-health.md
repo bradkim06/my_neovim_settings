@@ -50,7 +50,7 @@ Known warnings, observed 2026-12-08. These 18 came up in a run that opened `main
 Two more came up in a run that had also opened `app.py`, `t.lua`, `CMakeLists.txt` and `notes.md`. Their trigger has not been isolated:
 
 - 1 from `vim.deprecated`: `vim.validate`.
-- 1 from `vim.lsp`: libuv-watchdirs.
+- 1 from `vim.lsp`: libuv-watchdirs. Gone since inotify-tools was installed on 2026-12-08: the LSP file watcher now uses `inotifywait`.
 
 One more comes up once completion has run in `app.py`: `vim.str_byteindex` is deprecated. nvim-cmp calls it (`cmp/utils/misc.lua`, `cmp/types/lsp.lua`), on the pyright path but not on the clangd one.
 
