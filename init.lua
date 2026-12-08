@@ -16,8 +16,9 @@ if vim.g.vscode then
     require("config.vscode")
 else
     -- 터미널 환경일 경우
-    require("plugin")
+    -- 옵션을 플러그인보다 먼저 설정 (nvim a b c 로 연 두 번째 이후 파일도 같은 옵션을 받도록)
     require("config.basic")
+    require("plugin")
     -- 1. 저장 시 줄 끝에 남아있는 ^M(\r) 자동 제거 (커서 위치 유지)
     vim.api.nvim_create_autocmd("BufWritePre", {
         group = vim.api.nvim_create_augroup("StripCR", { clear = true }),
