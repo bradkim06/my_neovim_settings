@@ -6,6 +6,7 @@ Neovim starts on a file with no error messages, every `VeryLazy` plugin loads, a
 
 - `start-clean` starts on a file with an empty error list in `:messages`.
 - `start-lazy` loads every `VeryLazy` plugin after `UIEnter`.
+- `start-second-arg` gives the second file on the command line the same options from `lua/config/basic.lua` as the first.
 - `health-no-error` makes `:checkhealth` report zero ERROR lines.
 - `health-known-warnings` makes `:checkhealth` report only the known warnings.
 
@@ -22,6 +23,7 @@ Preconditions:
 
 - **Start.** Run `RUN=$($V start main.c)`. It prints the RUN id, which means `start-lazy` holds.
 - **Clean start.** Run `$V doctor $RUN`. The lines `PASS no errors in :messages` and `PASS VeryLazy plugins loaded` appear. Save `$V screen $RUN startup-start`.
+- **Second file.** Start a separate run with `RUN2=$($V start main.c t.lua)`. Open `t.lua` with `$V keys $RUN2 :`, `$V type $RUN2 'e t.lua'` and `$V keys $RUN2 Enter`. Then `$V lua $RUN2 'return vim.bo.shiftwidth .. " " .. vim.bo.textwidth .. " " .. tostring(vim.bo.undofile)'` prints `4 80 true`. Stop it with `$V stop $RUN2`. With `config.basic` loaded after the plugins it printed `8 0 false`.
 - **Open health.** Run `$V keys $RUN :`, `$V type $RUN checkhealth` and `$V keys $RUN Enter`. Then wait with `$V wait $RUN 'return vim.bo.filetype == "checkhealth" and vim.api.nvim_buf_line_count(0) > 50' 120`. A new tab shows the health report.
 - **Count.** Run the chunk below. It prints `errors=0` and the warning list.
 
