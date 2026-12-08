@@ -11,6 +11,7 @@ In insert mode, nvim-cmp opens a menu as the user types, with LSP candidates fir
 - `cmp-tab-outside-snippet` makes `<Tab>` on another line indent, after the user leaves that snippet with `<Esc>`.
 - `cmp-tab-deleted-snippet` makes `<Tab>` stay on a line whose snippet text was removed with `u`, instead of jumping to where the snippet was.
 - `cmp-tab-cleared-snippet` makes `<Tab>` indent a line whose snippet was just cleared with `<C-u>` in insert mode.
+- `cmp-tab-s-snippet` makes `<Tab>` indent when `S` and `<Tab>` arrive together on a snippet line, as from a macro or `.`.
 - `cmp-cmdline` opens the menu on `:` with matching command names, and `<Tab>` fills one in.
 
 ## How to get to it (user POV)
@@ -41,6 +42,6 @@ Preconditions:
 - clangd also offers macros from system headers (`BUS_ADRALN`, `SEGV_ADIDERR`), so assert on the first entry, not on the count.
 - A single matching candidate makes `<Tab>` confirm at once, without selecting first. With `ad` there are several.
 - LuaSnip keeps a snippet active after the user leaves it. `<Tab>` and `<S-Tab>` use `locally_jumpable`, so they jump only while the cursor is on the snippet's lines. With `jumpable`, `<Tab>` anywhere in the buffer jumped back into the old snippet.
-- A snippet whose text is removed keeps its rows until LuaSnip checks it, and `<Tab>` on those rows jumped to the removed snippet. `delete_check_events` names when LuaSnip checks: `TextChanged` after `u` or `dd`, `TextChangedI` after `<C-u>` or `<BS>` in insert mode. `InsertEnter` would also cover `S` and `cc`. Without `<C-Space>`, the menu at `cmp-cleared-menu` failed to open in 4 of 4 smoke runs with `InsertEnter`, against 1 of 3 with `TextChanged` alone and 1 of 2 with `TextChanged,TextChangedI`. So `InsertEnter` is left out, and `<Tab>` right after `S` on a snippet line still does nothing.
+- A snippet whose text is removed keeps its rows until LuaSnip checks it, and `<Tab>` on those rows jumped to the removed snippet. `delete_check_events` names when LuaSnip checks: `TextChanged` after `u` or `dd`, `TextChangedI` after `<C-u>` or `<BS>` in insert mode. `InsertEnter` would also cover `S` and `cc`. Without `<C-Space>`, the menu at `cmp-cleared-menu` failed to open in 4 of 4 smoke runs with `InsertEnter`, against 1 of 3 with `TextChanged` alone and 1 of 2 with `TextChanged,TextChangedI`. So `InsertEnter` is left out. `TextChangedI` does fire after `S` once Neovim waits for the next key, but not when `S<Tab>` arrives at once. For that case `<Tab>` and `<S-Tab>` call `unlink_current_if_deleted()` first. It only drops a snippet whose fixed text is gone, so an emptied placeholder is kept. Send `S Tab` in one `$V keys` call to reproduce: with a pause between them the old config passed too.
 - The menu at `cmp-cleared-menu` does not always open by itself in smoke, whatever the events. smoke opens it with `<C-Space>`. `cmp-auto` covers the automatic menu.
 - `TextChangedI` fires only when no typed keys are waiting. `vnv keys $RUN A C-u Tab` sends all three in one write, so `<Tab>` comes before the check. To drive that case, send each key with its own `vnv keys` and wait 0.3 s between them.

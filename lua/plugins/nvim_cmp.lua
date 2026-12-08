@@ -53,7 +53,8 @@ function M.config()
     local luasnip = require("luasnip")
     -- 글자가 지워진 스니펫은 정리 (안 하면 그 줄에서 <Tab>이 지워진 자리로 점프)
     -- TextChanged: 되돌리기, dd / TextChangedI: 입력 모드의 <C-u>, <BS>
-    -- (InsertEnter도 넣으면 S, cc 직후도 정리되지만, 시험에서 다음 자동완성 메뉴가 더 자주 안 떠서 뺌)
+    -- (TextChangedI는 입력이 밀려 있지 않을 때만 생겨, 매크로처럼 S<Tab>이 한꺼번에 들어오면
+    -- 아래 <Tab>, <S-Tab>에서 정리. InsertEnter로 정리하면 시험에서 다음 자동완성 메뉴가 더 자주 안 떠서 뺌)
     luasnip.config.setup({ delete_check_events = "TextChanged,TextChangedI" })
 
     -----------------------------------------------------------
@@ -159,6 +160,7 @@ function M.config()
             -- <Tab> : 다음 아이템, 또는 luasnip 확장/점프, 또는 자동완성 호출
             -------------------------------------------------------
             ["<Tab>"] = cmp.mapping(function(fallback)
+                luasnip.unlink_current_if_deleted() -- 지운 스니펫 정리 (위 delete_check_events 참고)
                 if cmp.visible() then
                     -- 후보가 1개면 바로 confirm
                     if #cmp.get_entries() == 1 then
@@ -182,6 +184,7 @@ function M.config()
 
             -- <S-Tab> : 이전 아이템 선택, 또는 snippet 역점프
             ["<S-Tab>"] = cmp.mapping(function(fallback)
+                luasnip.unlink_current_if_deleted()
                 if cmp.visible() then
                     cmp.select_prev_item()
                 elseif luasnip.locally_jumpable(-1) then

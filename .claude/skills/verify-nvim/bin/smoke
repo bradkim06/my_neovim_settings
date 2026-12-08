@@ -81,6 +81,18 @@ check cmp-tab-cleared-snippet 'return vim.fn.line(".") == 5 and vim.api.nvim_get
 k Escape
 ex 'e!'
 check cmp-cleared-restore 'return not vim.bo.modified'
+# a fresh snippet cleared with S, then <Tab> at once (a macro, . or fast typing), is dropped too:
+# TextChangedI waits until no typed keys are pending, so <Tab> runs LuaSnip's deletion check itself
+k 5G O
+t ad
+k C-Space
+check cmp-s-menu 'return require("cmp").visible()'
+k Tab Enter
+k Escape Escape S Tab
+check cmp-tab-s-snippet 'return vim.fn.line(".") == 5 and vim.api.nvim_get_current_line() == "        "' 10 'return "line=" .. vim.fn.line(".") .. " [" .. vim.api.nvim_get_current_line() .. "]"'
+k Escape
+ex 'e!'
+check cmp-s-restore 'return not vim.bo.modified'
 k :
 t chec
 check cmp-cmdline 'if not require("cmp").visible() then return false end local t = {} for _, e in ipairs(require("cmp").get_entries()) do t[#t + 1] = e.completion_item.label end return table.concat(t, ",") == "checkpath,checktime,checkhealth"'
