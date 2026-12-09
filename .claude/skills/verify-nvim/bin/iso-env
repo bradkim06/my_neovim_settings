@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# iso-env <fresh|update> CMD...: run CMD with every nvim path inside $ISO_ROOT (set by iso).
+# Every nvim, vnv and smoke call of iso goes through this script.
+set -euo pipefail
+ISO=${ISO_ROOT:?iso-env: run through iso, which sets ISO_ROOT}
+NAME=${1:?usage: iso-env <fresh|update> CMD...}
+shift
+B=$ISO/$NAME
+V=$ISO/v${NAME:0:1} # short: vnv needs the socket path under 100 chars
+mkdir -p "$B/config" "$B/data" "$B/state" "$B/cache" "$V" "$ISO/npm-cache"
+export XDG_CONFIG_HOME=$B/config XDG_DATA_HOME=$B/data XDG_STATE_HOME=$B/state XDG_CACHE_HOME=$B/cache
+export VERIFY_NVIM_ROOT=$V npm_config_cache=$ISO/npm-cache
+case $XDG_DATA_HOME in "$HOME/.local/share"*) echo "iso-env: refusing, data is the live dir" >&2; exit 3 ;; esac
+exec "$@"

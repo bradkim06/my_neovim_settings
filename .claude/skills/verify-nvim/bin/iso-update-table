@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# iso-update-table <lock-before> <lock-after> <lazy-dir>: markdown table of plugin updates with
+# BREAKING / deprecation lines from git log and CHANGELOG in each range.
+set -uo pipefail
+before=$1 after=$2 lazy=$3
+echo "| plugin | old | new | commits | BREAKING / deprecation lines in range |"
+echo "| --- | --- | --- | --- | --- |"
+for p in $(jq -r 'keys[]' "$before"); do
+	old=$(jq -r --arg p "$p" '.[$p].commit' "$before")
+	new=$(jq -r --arg p "$p" '.[$p].commit // "removed"' "$after")
+	d=$lazy/$p
+	if [ "$old" = "$new" ]; then
+		echo "| $p | ${old:0:7} | same | 0 | |"
+		continue
+	fi
+	n=$(git -C "$d" rev-list --count "$old..$new" 2>/dev/null || echo "?")
+	notes=$(
+		git -C "$d" log --format='%h %s%n%b' "$old..$new" 2>/dev/null |
+			grep -iE 'BREAKING|deprecat|!:' | grep -v '^\s*$' | head -8
+		for f in CHANGELOG.md CHANGELOG doc/CHANGELOG.md; do
+			git -C "$d" diff "$old" "$new" -- "$f" 2>/dev/null | grep '^+[^+]' | grep -iE 'BREAKING|deprecat' |
+				sed "s|^+|$f: |" | head -6
+		done
+	)
+	notes=$(printf '%s\n' "$notes" | sed 's/|/\\|/g' | awk 'NF' | sort -u | awk '{printf "%s%s", s, $0; s="<br>"}')
+	echo "| $p | ${old:0:7} | ${new:0:7} | $n | $notes |"
+done
