@@ -19,6 +19,13 @@ if not vim.uv.fs_stat(lazypath) then
         "--branch=stable", -- 최신 안정화 버전 사용
         lazypath,
     })
+    -- lazy-lock.json의 커밋으로 맞춤. 안 하면 stable 태그(lock보다 오래될 수 있음)로 깔리고, 첫 설치가
+    -- 그 커밋을 lock에 다시 써서 :Lazy restore로도 lock 커밋에 돌아가지 못함
+    local lockfile = vim.fn.stdpath("config") .. "/lazy-lock.json"
+    if vim.uv.fs_stat(lockfile) then
+        local commit = vim.json.decode(table.concat(vim.fn.readfile(lockfile), "\n"))["lazy.nvim"].commit
+        vim.fn.system({ "git", "-C", lazypath, "checkout", "--quiet", commit })
+    end
 end
 vim.opt.rtp:prepend(lazypath) -- lazy.nvim을 runtime path의 가장 앞에 추가
 
