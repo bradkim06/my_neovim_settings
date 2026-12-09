@@ -54,6 +54,23 @@ nvim_lspconfig.config = function()
         automatic_enable = false,
     })
 
+    -- 포매터·린터도 없으면 설치 (conform_nvim.lua, nvim_lint.lua가 씀). 안 하면 새 컴퓨터에서
+    -- 마크다운을 열 때 markdownlint ENOENT 오류 창이 뜨고, python·sh·cmake·json 저장 포맷이 안 됨.
+    -- 화면 없는 nvim(--headless)에서는 설치하지 않음: 설치 도중 끝나 버림 (mason-lspconfig와 같음)
+    local tools = { "cmakelang", "markdownlint", "prettier", "prettierd", "ruff", "shfmt", "stylua" }
+    local registry = require("mason-registry")
+    registry.refresh(vim.schedule_wrap(function()
+        if #vim.api.nvim_list_uis() == 0 then
+            return
+        end
+        for _, name in ipairs(tools) do
+            local pkg = registry.get_package(name)
+            if not pkg:is_installed() and not pkg:is_installing() then
+                pkg:install()
+            end
+        end
+    end))
+
     ----------------------------------------------------------------
     -- 신규 API: vim.lsp.config + vim.lsp.enable
     ----------------------------------------------------------------

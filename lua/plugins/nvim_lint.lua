@@ -21,6 +21,7 @@ local nvim_lint = {
         -- markdownlint는 저장소에 설정 파일이 있을 때만, 그 폴더에서 실행 (설정 파일을 그 폴더에서만 찾음).
         -- 설정이 없으면 기본 규칙이 80자 넘는 줄과 표 칸 모양을 문서마다 수백 개 경고함
         -- (마크다운은 자동 줄바꿈을 끔: config/basic.lua)
+        -- ignore_errors: 린터가 아직 설치 중이면 (nvim_lspconfig.lua) 실행 실패를 오류 창으로 띄우지 않음
         local markdownlint_configs = {
             ".markdownlint.jsonc",
             ".markdownlint.json",
@@ -34,11 +35,11 @@ local nvim_lint = {
                 if vim.bo[args.buf].filetype == "markdown" then
                     local root = vim.fs.root(args.buf, markdownlint_configs)
                     if root then
-                        require("lint").try_lint(nil, { cwd = root })
+                        require("lint").try_lint(nil, { cwd = root, ignore_errors = true })
                     end
                     return
                 end
-                require("lint").try_lint()
+                require("lint").try_lint(nil, { ignore_errors = true })
             end,
         })
     end,
