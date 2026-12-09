@@ -37,4 +37,4 @@ Each feature file has an H1 title and one paragraph on the user-visible behavior
 
 ## Not yet mapped
 
-lint (nvim-lint for cmake and markdown), render-markdown split preview (`<leader>mp`, `<leader>mr`), floating terminal (`<C-\>`, `<leader>t`), git (gitsigns hunks, `<F2>` lazygit, diffview), editing plugins (Comment, surround, autopairs, neogen), treesitter text objects, buffer keymaps (`<Tab>`, `<leader>q`, `<leader>n`), `<F5>`/`<F6>` date insert.
+lint (nvim-lint for cmake and markdown; smoke checks only that markdownlint runs below a markdownlint config and not without one), render-markdown split preview (`<leader>mp`, `<leader>mr`), floating terminal (`<C-\>`, `<leader>t`), git (gitsigns hunks, `<F2>` lazygit, diffview), editing plugins (Comment, surround, autopairs, neogen), treesitter text objects, buffer keymaps (`<Tab>`, `<leader>q`, `<leader>n`), `<F5>`/`<F6>` date insert.

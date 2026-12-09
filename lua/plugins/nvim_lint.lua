@@ -18,9 +18,26 @@ local nvim_lint = {
         -- 2. 자동 린팅 실행 설정
         -------------------------------------------------------
         -- 파일을 저장(BufWritePost)하거나 읽을 때(BufRead) 린터를 실행하도록 자동 명령을 생성합니다.
+        -- markdownlint는 저장소에 설정 파일이 있을 때만, 그 폴더에서 실행 (설정 파일을 그 폴더에서만 찾음).
+        -- 설정이 없으면 기본 규칙이 80자 넘는 줄과 표 칸 모양을 문서마다 수백 개 경고함
+        -- (마크다운은 자동 줄바꿈을 끔: config/basic.lua)
+        local markdownlint_configs = {
+            ".markdownlint.jsonc",
+            ".markdownlint.json",
+            ".markdownlint.yaml",
+            ".markdownlint.yml",
+            ".markdownlintrc",
+        }
         vim.api.nvim_create_autocmd({ "BufWritePost", "BufRead" }, {
             group = vim.api.nvim_create_augroup("NvimLint", { clear = true }),
-            callback = function()
+            callback = function(args)
+                if vim.bo[args.buf].filetype == "markdown" then
+                    local root = vim.fs.root(args.buf, markdownlint_configs)
+                    if root then
+                        require("lint").try_lint(nil, { cwd = root })
+                    end
+                    return
+                end
                 require("lint").try_lint()
             end,
         })

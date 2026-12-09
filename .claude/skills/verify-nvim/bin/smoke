@@ -178,6 +178,17 @@ check wrap-markdown-gq "return vim.api.nvim_buf_line_count(0) == $n0 + 2" 10 're
 ex 'e!'
 check wrap-markdown-restore 'return not vim.bo.modified'
 
+# nvim_lint.lua: markdownlint runs from the folder of the nearest markdownlint config, and not at all
+# without one (its defaults flag every line over 80 characters and table spacing, hundreds per document).
+# MD013 skips a long line with no space past column 80, so long.md's line has spaces
+"$V" save "$RUN" mklint -- python3 -c 'import os; os.makedirs("mdl", exist_ok=True); open("mdl/.markdownlint.json", "w").write("{\"MD013\": {\"line_length\": 20}}\n"); open("mdl/doc.md", "w").write("# Doc\n\nThis line has thirty characters.\n"); open("long.md", "w").write("# Long\n\n" + "word " * 17 + "word\n")' >/dev/null
+mdl='for _, d in ipairs(vim.diagnostic.get(0)) do if d.source == "markdownlint" then return true end end return false'
+ex "e mdl/doc.md"
+check lint-md-project-config "$mdl" 10 'local t = {} for _, d in ipairs(vim.diagnostic.get(0)) do t[#t + 1] = d.message end return table.concat(t, " | ")'
+ex "e long.md"
+sleep 3 # markdownlint answered the file above within this time; long.md must stay without its warnings
+check lint-md-no-config "return not (function() $mdl end)()" 1 'local t = {} for _, d in ipairs(vim.diagnostic.get(0)) do t[#t + 1] = d.message end return table.concat(t, " | ")'
+
 # nvim_treesitter.lua: a file with a line over 10,000 bytes gets Vim syntax, not treesitter
 # (long.lua covers the Lua ftplugin, which starts treesitter without nvim-treesitter)
 "$V" save "$RUN" mklong -- python3 -c 'n = ",".join(str(i) for i in range(5000)); open("long.lua", "w").write("return {" + n + "}\n"); open("long.json", "w").write("[" + n + "]\n")' >/dev/null
