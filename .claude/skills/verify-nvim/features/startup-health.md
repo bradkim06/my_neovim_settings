@@ -58,6 +58,6 @@ A warning outside this list is a regression unless the change under test explain
 
 ## Gotchas
 
-- `:checkhealth` covers only plugins that are loaded. Plugins that load on a command, such as diffview and sniprun, add their own warnings only after they are loaded. Leave them unloaded so the count stays comparable.
+- `:checkhealth` covers only plugins that are loaded. Plugins that load on a command, such as diffview, add their own warnings only after they are loaded. Leave them unloaded so the count stays comparable.
 - `:checkhealth` blocks Neovim for several seconds. `vnv lua` calls time out meanwhile, so use `vnv wait`.
 - A `vim.health` warning about focus-events means the tmux harness config lost `focus-events on`.

@@ -57,7 +57,6 @@ require("lazy").setup({
     require("plugins.markdown-preview_nvim"), -- markdown previewer
 
     require("plugins.telescope_nvim"), -- 강력한 파일 및 심볼 검색
-    require("plugins.sniprun"), -- 코드 스니펫 실행 플러그인
     require("plugins.which_key_nvim"), -- 키 바인딩 도움말 팝업
     require("plugins.nvim_surround"), -- 둘러싸기 연산 지원 플러그인
     require("plugins.nvim_cmp"), -- 자동 완성 플러그인

@@ -55,7 +55,7 @@ nvim   # 첫 실행 시 lazy.nvim과 플러그인, Mason이 LSP 서버를 자동
 | UI | lualine, bufferline, which-key, todo-comments |
 | 편집 | nvim-surround, nvim-autopairs, neogen(Doxygen 주석) |
 | Markdown | render-markdown.nvim(기본 꺼짐, 분할 미리보기/토글), markdown-preview.nvim(브라우저) |
-| 기타 | toggleterm(플로팅 터미널), sniprun(코드 조각 실행) |
+| 기타 | toggleterm(플로팅 터미널) |
 
 기본 동작:
 
@@ -179,7 +179,6 @@ nvim   # 첫 실행 시 lazy.nvim과 플러그인, Mason이 LSP 서버를 자동
 | `cs{old}{new}` | 감싼 문자 바꾸기 (예: `cs"'`) | nvim-surround |
 | `S{char}` (x) | 선택 영역 감싸기 | nvim-surround |
 | `:Neogen` | 함수/클래스 문서 주석 생성 | neogen |
-| `:SnipRun` | 현재 줄 / 선택 영역 실행 | sniprun |
 
 ### 터미널 / Markdown
 
