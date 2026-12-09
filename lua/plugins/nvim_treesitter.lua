@@ -51,6 +51,7 @@ function M.config()
             "markdown_inline",
             "vim",
             "vimdoc",
+            "html", -- render-markdown이 마크다운 안의 HTML에 씀 (없으면 :checkhealth 경고)
         },
         sync_install = false, -- 동기 설치 비활성화(=비동기 설치)
         auto_install = true, -- 누락된 파서 자동 설치
