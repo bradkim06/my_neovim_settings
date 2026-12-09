@@ -52,7 +52,6 @@ require("lazy").setup({
     require("plugins.lazygit_nvim"), -- Neovim 내에서 lazygit 터미널 UI
     require("plugins.bufferline_nvim"), -- 버퍼라인(탭) 플러그인
     require("plugins.nvim_treesitter"), -- Tree-sitter 기반 문법 강조 및 코드 네비게이션
-    require("plugins.comment_nvim"), -- 주석 추가/삭제 플러그인
     require("plugins.lualine_nvim"), -- 상태줄(라인) 플러그인
     require("plugins.todo-comments_nvim"), -- todo 코멘트 하이라이트
     require("plugins.markdown-preview_nvim"), -- markdown previewer

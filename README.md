@@ -53,7 +53,7 @@ nvim   # 첫 실행 시 lazy.nvim과 플러그인, Mason이 LSP 서버를 자동
 | 검색 | telescope.nvim (바이너리 파일은 미리보기 생략) |
 | Git | gitsigns, lazygit.nvim, diffview.nvim |
 | UI | lualine, bufferline, which-key, todo-comments, nvim-colorizer |
-| 편집 | Comment.nvim, nvim-surround, nvim-autopairs, neogen(Doxygen 주석) |
+| 편집 | nvim-surround, nvim-autopairs, neogen(Doxygen 주석) |
 | Markdown | render-markdown.nvim(기본 꺼짐, 분할 미리보기/토글), markdown-preview.nvim(브라우저) |
 | 기타 | toggleterm(플로팅 터미널), sniprun(코드 조각 실행) |
 
@@ -173,8 +173,7 @@ nvim   # 첫 실행 시 lazy.nvim과 플러그인, Mason이 LSP 서버를 자동
 
 | 키 | 동작 | 플러그인 |
 |---|---|---|
-| `gcc` / `gc{motion}` | 줄 / 범위 주석 토글 | Comment.nvim |
-| `gbc` / `gb{motion}` | 블록 주석 토글 | Comment.nvim |
+| `gcc` / `gc{motion}` | 줄 / 범위 주석 토글 | Neovim 기본 (dts는 `//`) |
 | `ys{motion}{char}` | 감싸기 (예: `ysiw"`) | nvim-surround |
 | `ds{char}` | 감싼 문자 삭제 (예: `ds(`) | nvim-surround |
 | `cs{old}{new}` | 감싼 문자 바꾸기 (예: `cs"'`) | nvim-surround |
@@ -198,7 +197,7 @@ nvim   # 첫 실행 시 lazy.nvim과 플러그인, Mason이 LSP 서버를 자동
 
 `vim.g.vscode`가 설정되면 `lua/plugin-vscode.lua` + `lua/config/vscode.lua`만 불러옵니다.
 UI 계열(telescope, lualine, LSP, cmp UI 등)은 VSCode가 담당하고, 편집용 플러그인
-(treesitter, Comment, surround, todo-comments, lastplace 등)과 위의 일반 키맵 일부
+(treesitter, surround, todo-comments, lastplace 등), Neovim 기본 `gc` 주석, 위의 일반 키맵 일부
 (`<Tab>`, `<leader>q`, `<C-a>`, `*`/`#`, `<F5>`/`<F6>`)만 동일하게 동작합니다.
 파일 이름 변경은 VSCode 탐색기의 `F2`를 사용하세요.
 플러그인은 터미널(`~/.local/share/nvim/lazy`)과 따로 `~/.local/share/nvim/lazy-vscode`에 설치되므로,

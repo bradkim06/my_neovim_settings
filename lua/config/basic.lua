@@ -77,6 +77,15 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
+-- 주석 토글은 Neovim 기본 gc/gcc. dts ftplugin은 /* */를 쓰므로 Comment.nvim 때처럼 //로
+vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("DtsComment", { clear = true }),
+    pattern = "dts",
+    callback = function()
+        vim.bo.commentstring = "// %s"
+    end,
+})
+
 -----------------------------------------------------------
 -- 3. Python 인터프리터 설정
 -----------------------------------------------------------

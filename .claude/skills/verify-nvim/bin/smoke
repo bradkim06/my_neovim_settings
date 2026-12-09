@@ -185,6 +185,13 @@ check wrap-markdown-gq "return vim.api.nvim_buf_line_count(0) == $n0 + 2" 10 're
 ex 'e!'
 check wrap-markdown-restore 'return not vim.bo.modified'
 
+# basic.lua: Neovim's own gcc comments a devicetree line with //, as Comment.nvim did (the dts ftplugin says /* */)
+"$V" save "$RUN" mkdts -- python3 -c 'open("x.overlay", "w").write("&uart0 {\n};\n")' >/dev/null
+ex "e x.overlay"
+k g c c
+check comment-dts 'return vim.api.nvim_buf_get_lines(0, 0, 1, false)[1] == "// &uart0 {"' 10 'return vim.bo.filetype .. " [" .. vim.api.nvim_buf_get_lines(0, 0, 1, false)[1] .. "]"'
+k u
+
 # nvim_lint.lua: markdownlint runs from the folder of the nearest markdownlint config, and not at all
 # without one (its defaults flag every line over 80 characters and table spacing, hundreds per document).
 # MD013 skips a long line with no space past column 80, so long.md's line has spaces
@@ -261,6 +268,10 @@ for pair in "messy.lua:local y = { 1, 2 }\n" "trail.txt:a\n" "x.patch:@@ -1,2 +1
 	check "fmt-$f-written" "local m = vim.uv.fs_stat(vim.fn.expand('%:p')).mtime return m.sec .. '.' .. m.nsec ~= '$m' and not vim.bo.modified"
 	if cmp -s "$W/$f" <(printf "$want"); then echo "PASS fmt-$f"; else echo "FAIL fmt-$f: $(od -An -c "$W/$f" | tr -s ' ' | tr -d '\n')"; fails=$((fails + 1)); fi
 done
+
+# plugin.lua: plugins the user dropped on 2026-12-09 (no use in the command history) stay out of the spec
+gone='for n, p in pairs(require("lazy.core.config").spec.plugins) do if (p.url or n):find("%s", 1, true) then return false end end return true'
+for p in Comment.nvim; do check "removed-$p" "$(printf "$gone" "$p")" 1; done
 
 # init.lua WslClipboard: the paste command passes text with braces and Korean through intact.
 # It runs the configured command with a literal in place of Get-Clipboard; the clipboard is not touched.

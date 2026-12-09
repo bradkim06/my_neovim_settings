@@ -26,7 +26,6 @@ require("lazy").setup({
     -------------------------------------------------------------------------
     require("plugins.conform_nvim"), -- 코드 자동 포맷팅
     require("plugins.nvim_treesitter"), -- Tree-sitter 기반 문법 강조
-    require("plugins.comment_nvim"), -- 주석 추가/삭제
     require("plugins.todo-comments_nvim"), -- TODO 코멘트 하이라이트
     require("plugins.nvim_lastplace"), -- 마지막 편집 위치 복원
     require("plugins.sniprun"), -- 코드 스니펫 실행
