@@ -52,7 +52,7 @@ nvim   # 첫 실행 시 lazy.nvim과 플러그인, Mason이 LSP 서버를 자동
 | 문법 | nvim-treesitter (master) + textobjects (10,000바이트가 넘는 줄이 있는 파일은 Vim 기본 문법 강조) |
 | 검색 | telescope.nvim (바이너리 파일은 미리보기 생략) |
 | Git | gitsigns, lazygit.nvim, diffview.nvim |
-| UI | lualine, bufferline, which-key, todo-comments, nvim-colorizer |
+| UI | lualine, bufferline, which-key, todo-comments |
 | 편집 | nvim-surround, nvim-autopairs, neogen(Doxygen 주석) |
 | Markdown | render-markdown.nvim(기본 꺼짐, 분할 미리보기/토글), markdown-preview.nvim(브라우저) |
 | 기타 | toggleterm(플로팅 터미널), sniprun(코드 조각 실행) |

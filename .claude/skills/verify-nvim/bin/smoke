@@ -271,7 +271,7 @@ done
 
 # plugin.lua: plugins the user dropped on 2026-12-09 (no use in the command history) stay out of the spec
 gone='for n, p in pairs(require("lazy.core.config").spec.plugins) do if (p.url or n):find("%s", 1, true) then return false end end return true'
-for p in Comment.nvim; do check "removed-$p" "$(printf "$gone" "$p")" 1; done
+for p in Comment.nvim nvim-colorizer.lua; do check "removed-$p" "$(printf "$gone" "$p")" 1; done
 
 # init.lua WslClipboard: the paste command passes text with braces and Korean through intact.
 # It runs the configured command with a literal in place of Get-Clipboard; the clipboard is not touched.
