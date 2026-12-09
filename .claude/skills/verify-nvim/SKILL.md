@@ -145,6 +145,13 @@ $V stop $RUN
 
 `smoke` starts one instance and runs the core check of every feature file in it, plus regression checks with no feature file yet: options in the second command-line file, cursor restore and its commit-message exception, no auto-wrap of python code or markdown (and `gqq` still wraps), `ip` as Vim's paragraph and `iP` as the parameter, Vim syntax instead of treesitter for files with a line over 10,000 bytes, `<leader>n` onto the same file, `<C-\><C-n>` and `<C-\>` inside the toggleterm float, and the WSL PowerShell paste command (run on a literal, never on the clipboard). The paste check skips when `win32yank.exe` is on PATH, because Neovim then uses win32yank and never runs that command. This machine has had `win32yank.exe` on PATH since 2026-12-08, so here no smoke check covers clipboard paste. It prints one PASS or FAIL line per check and exits 1 on any FAIL, with a screen for each failure in the evidence dir. A full run takes about 40 s. Run it before you report a config change. When you add or change a recipe, change its check in `bin/smoke` too.
 
+## Measure
+
+Two scripts give the numbers behind a speed claim. Run each side at least 5 times, alternating the sides, and report the median and range.
+
+- **`bin/bench CHECKOUT LABEL N [FILE]`** starts the terminal Neovim of CHECKOUT N times, each in a private tmux server with `-i NONE` and a throwaway state dir, and appends one row per run to `./startup.tsv` (or `$BENCH_OUT`). A row holds the ms from launch to `UIEnter` and to the end of `VeryLazy`, lazy.nvim's own startup time, the loaded plugin count and the first `E` message. Per-plugin load times go to `startup.tsv.LABEL.RUN.plugins`. Plugins come from the shared data dir as in `vnv start`, so the same start rules apply.
+- **`bin/keylat SOCKET j|type COUNT`** times keys in a running `vnv` instance, with `SOCKET` set to `verify-nvim-$RUN`. It sends each key through tmux, 120 ms apart, and times it until the terminal cursor moves. `nvim --clean` on the same file gives the floor: 4 to 5 ms on this machine on 2026-12-09.
+
 ## Feature map
 
 Read [`features/README.md`](features/README.md) and the matching feature file before driving a feature. When a change alters what a feature does or how the user reaches it, update that file in the same change.

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# bench CHECKOUT LABEL N [FILE]: time the terminal Neovim startup of CHECKOUT (see ../SKILL.md, Measure).
+# Appends one row per run to $BENCH_OUT (default ./startup.tsv):
+# label run launch_to_UIEnter_ms launch_to_VeryLazy_done_ms lazy_startuptime_ms loaded count first_error
+set -euo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
+CHECKOUT=$(cd "$1" && pwd); LABEL=$2; N=$3; FILE=${4:-}
+OUT=${BENCH_OUT:-$PWD/startup.tsv}
+[ -f "$OUT" ] || printf 'label\trun\tui_ms\tverylazy_ms\tlazy_startuptime_ms\tloaded\tcount\terror\n' >"$OUT"
+for i in $(seq "$N"); do
+  T=$(mktemp -d "${TMPDIR:-/tmp}/bench.XXXXXX")
+  mkdir "$T/config" "$T/state"
+  for e in "${XDG_CONFIG_HOME:-$HOME/.config}"/*; do [ "$(basename "$e")" = nvim ] || ln -s "$e" "$T/config/"; done
+  ln -s "$CHECKOUT" "$T/config/nvim"
+  sock=bench-$$-$i
+  t0=$(python3 -Ic 'import time; print(time.clock_gettime_ns(time.CLOCK_MONOTONIC) / 1e6)')
+  tmux -L "$sock" -f /dev/null new-session -d -x 200 -y 50 -c "${BENCH_CWD:-$T}" \
+    env XDG_CONFIG_HOME="$T/config" XDG_STATE_HOME="$T/state" \
+    nvim -i NONE --cmd "let g:bench_res='$T/res'" --cmd "luafile $HERE/bench_hook.lua" ${FILE:+"$FILE"}
+  for _ in $(seq 600); do [ -s "$T/res" ] && break; sleep 0.05; done
+  if [ -s "$T/res" ]; then
+    IFS=$'\t' read -r ui vl ls ld ct err < <(head -1 "$T/res")
+    printf '%s\t%s\t%.0f\t%.0f\t%s\t%s\t%s\t%s\n' "$LABEL" "$i" "$(echo "$ui - $t0" | bc)" "$(echo "$vl - $t0" | bc)" "$ls" "$ld" "$ct" "$err" >>"$OUT"
+    sed -n 2p "$T/res" >"$OUT.$LABEL.$i.plugins"
+  else
+    printf '%s\t%s\tTIMEOUT\n' "$LABEL" "$i" >>"$OUT"
+    tmux -L "$sock" capture-pane -p -t 0 >"$OUT.$LABEL.$i.screen" 2>/dev/null || true
+  fi
+  tmux -L "$sock" kill-server 2>/dev/null || true
+  # stop anything this run started (LSP servers, linters) by its private state dir
+  for _ in $(seq 50); do
+    pids=$(command grep -lsa "XDG_STATE_HOME=$T/state" /proc/[0-9]*/environ 2>/dev/null | cut -d/ -f3 || true)
+    [ -z "$pids" ] && break; kill $pids 2>/dev/null || true; sleep 0.1
+  done
+  rm -rf "$T"
+done
