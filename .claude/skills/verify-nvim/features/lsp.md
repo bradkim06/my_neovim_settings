@@ -35,4 +35,4 @@ Preconditions:
 - Wait for `c.initialized`, not just for the client to exist. The recipes were verified with that wait.
 - `gd` uses Telescope `lsp_definitions`. With one result, as here, it jumps straight away, without a picker.
 - A server installed in Mason but missing from `servers` in `nvim_lspconfig.lua` must not attach, because `automatic_enable = false`. An extra client such as `stylua` or `ruff` is a regression.
-- `grr`, `K`, `]d` and `<leader>rn` are not in this map yet.
+- `gr` (references) is in smoke as `lsp-references`; `<leader>ca`, `K`, `]d` and `<leader>rn` are not in this map yet.

@@ -141,8 +141,15 @@ function M.config()
     -- (B) [신규] lspsaga를 대체하는 LSP 관련 매핑
     -- Telescope를 사용하는 매핑
     vim.keymap.set("n", "gd", builtin.lsp_definitions, map_opts("LSP: Peek Definition"))
-    vim.keymap.set("n", "grr", builtin.lsp_references, map_opts("LSP: Find References")) -- 0.11 기본 grr을 Telescope로 대체
-    -- vim.keymap.set({ "n", "v" }, "<leader>ca", builtin.lsp_code_actions, map_opts("LSP: Code Action"))
+    -- gr은 바로 참조 목록. 0.11 기본 grn·gra·gri·grt·grr은 지움: gr로 시작하는 키가 있으면 gr만 눌렀을 때
+    -- which-key 메뉴가 뜨고 다음 키를 기다림. 이름 바꾸기는 <leader>rn, 코드 액션은 <leader>ca.
+    -- Vim의 gr{문자}(가상 치환)도 이 키에 가려짐
+    for _, lhs in ipairs({ "grn", "gra", "gri", "grt", "grr" }) do
+        pcall(vim.keymap.del, "n", lhs)
+    end
+    pcall(vim.keymap.del, "x", "gra")
+    vim.keymap.set("n", "gr", builtin.lsp_references, map_opts("LSP: Find References"))
+    vim.keymap.set({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, map_opts("LSP: Code Action"))
     vim.keymap.set("n", "gG", builtin.diagnostics, map_opts("LSP: Workspace Diagnostics"))
 
     -- Neovim 네이티브 LSP 기능을 사용하는 매핑

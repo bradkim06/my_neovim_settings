@@ -35,6 +35,13 @@ k 5G0fa
 k g d
 check lsp-definition 'local c = vim.api.nvim_win_get_cursor(0) return c[1] == 1 and c[2] == 4'
 
+# telescope_nvim.lua: gr lists references at once (one result, so it jumps from the call on line 5 back to
+# add on line 1). No other normal-mode key starts with gr, so gr does not wait for a second key
+k 5G0fa
+k g r
+grmaps='local t = {} for _, m in ipairs(vim.list_extend(vim.api.nvim_get_keymap("n"), vim.api.nvim_buf_get_keymap(0, "n"))) do if m.lhs:match("^gr.") then t[#t + 1] = m.lhs end end'
+check lsp-references "$grmaps local c = vim.api.nvim_win_get_cursor(0) return c[1] == 1 and c[2] == 4 and #t == 0" 10 "$grmaps return 'cursor=' .. table.concat(vim.api.nvim_win_get_cursor(0), ',') .. ' other gr keys: ' .. table.concat(t, ' ')"
+k Escape
 # nvim_treesitter.lua: ip is Vim's paragraph object again, and iP selects the parameter (from add on line 1)
 k y i p
 check textobj-paragraph 'return vim.fn.getregtype("\"") == "V" and vim.fn.getreg("\"") == vim.fn.getline(1) .. "\n"' 10 'return vim.fn.getregtype("\"") .. " [" .. vim.fn.getreg("\"") .. "]"'
