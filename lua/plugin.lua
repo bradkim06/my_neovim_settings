@@ -61,7 +61,6 @@ require("lazy").setup({
     require("plugins.nvim_surround"), -- 둘러싸기 연산 지원 플러그인
     require("plugins.nvim_cmp"), -- 자동 완성 플러그인
     require("plugins.nvim_autopairs"), -- 자동 괄호, 따옴표 매칭
-    require("plugins.neogen"), -- 문서 주석 자동 생성
     require("plugins.nvim_lint"), -- 코드 린팅 플러그인
     require("plugins.toggleterm"),
     require("plugins.render_markdown"),

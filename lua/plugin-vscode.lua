@@ -30,7 +30,6 @@ require("lazy").setup({
     require("plugins.nvim_lastplace"), -- 마지막 편집 위치 복원
     require("plugins.nvim_surround"), -- 둘러싸기 연산 지원
     require("plugins.nvim_cmp"), -- 자동 완성
-    require("plugins.neogen"), -- 문서 주석 자동 생성
     require("plugins.nvim_lint"), -- 코드 린팅
 }, {
     -- 터미널용 lazy-lock.json을 덮어쓰지 않도록 VSCode용 lock 파일을 따로 사용
