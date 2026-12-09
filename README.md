@@ -84,6 +84,7 @@ nvim   # 첫 실행 시 lazy.nvim과 플러그인, Mason이 LSP 서버를 자동
 | `<C-a>` | n | 전체 선택 |
 | `*` / `#` | x | 선택한 텍스트로 앞 / 뒤 검색 |
 | `<leader>n` | n | 현재 파일 이름 변경 |
+| `:ㅈ` `:ㅂ` `:ㄷ` `:ㅈㅂ` | | 한글 입력 상태로 친 `:w` `:q` `:e` `:wq` |
 | `:Yank {명령}` | | 명령의 출력을 시스템 클립보드에 복사 (예: `:Yank echo g:clipboard.name`, `:Yank messages`, `:Yank !git log -1`) |
 | `<F5>` | i | 날짜 입력 `YYYY-MM-DD` |
 | `<F6>` | i | 날짜·시간 입력 `YYYY-MM-DDTHH:MM:SS` |

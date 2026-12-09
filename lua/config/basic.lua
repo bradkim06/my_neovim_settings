@@ -122,6 +122,20 @@ vim.keymap.set("n", "<leader>vl", ":edit " .. vim.fn.stdpath("config") .. "/lua/
 -- lazy.nvim은 init.lua 전체 재로딩을 지원하지 않으므로 현재 파일만 다시 불러옴
 vim.keymap.set("n", "<leader>vs", "<cmd>source %<cr>", { silent = true, desc = "Source current file" })
 
+-- 한글 입력 상태로 친 :ㅈ :ㅂ :ㄷ :ㅈㅂ 를 :w :q :e :wq 로 실행 (명령 전체가 그 글자일 때만).
+-- 약어(cnoreabbrev)는 nvim-cmp가 명령줄의 Enter를 가로채 펼쳐지지 않으므로 실행 직전에 바꿈
+local ko_cmds = { ["ㅈ"] = "w", ["ㅂ"] = "q", ["ㄷ"] = "e", ["ㅈㅂ"] = "wq" }
+vim.api.nvim_create_autocmd("CmdlineLeave", {
+    group = vim.api.nvim_create_augroup("KoreanCmds", { clear = true }),
+    pattern = ":",
+    callback = function()
+        local en = ko_cmds[vim.fn.getcmdline()]
+        if en and not vim.v.event.abort then
+            vim.fn.setcmdline(en)
+        end
+    end,
+})
+
 -- [4.2] 버퍼 관리 매핑
 -- 현재 버퍼만 남기고 모두 닫기 (저장하지 않은 버퍼는 남김)
 vim.api.nvim_create_user_command("BufOnly", function()

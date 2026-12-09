@@ -273,6 +273,14 @@ done
 gone='for n, p in pairs(require("lazy.core.config").spec.plugins) do if (p.url or n):find("%s", 1, true) then return false end end return true'
 for p in Comment.nvim nvim-colorizer.lua sniprun neogen catppuccin tokyonight; do check "removed-$p" "$(printf "$gone" "$p")" 1; done
 
+# basic.lua: :ㅈ typed with the Korean input method on writes the file, like :w
+ex "e ko.txt"
+k i
+t hello
+k Escape
+ex "ㅈ"
+check ime-write 'return vim.fn.filereadable("ko.txt") == 1 and not vim.bo.modified' 10 'return vim.fn.execute("messages"):sub(-200)'
+
 # init.lua WslClipboard: the paste command passes text with braces and Korean through intact.
 # It runs the configured command with a literal in place of Get-Clipboard; the clipboard is not touched.
 # Skipped outside WSL and when win32yank.exe is on PATH (init.lua then picks win32yank).
