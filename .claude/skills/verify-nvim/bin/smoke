@@ -181,10 +181,14 @@ check wrap-markdown-restore 'return not vim.bo.modified'
 # nvim_lint.lua: markdownlint runs from the folder of the nearest markdownlint config, and not at all
 # without one (its defaults flag every line over 80 characters and table spacing, hundreds per document).
 # MD013 skips a long line with no space past column 80, so long.md's line has spaces
-"$V" save "$RUN" mklint -- python3 -c 'import os; os.makedirs("mdl", exist_ok=True); open("mdl/.markdownlint.json", "w").write("{\"MD013\": {\"line_length\": 20}}\n"); open("mdl/doc.md", "w").write("# Doc\n\nThis line has thirty characters.\n"); open("long.md", "w").write("# Long\n\n" + "word " * 17 + "word\n")' >/dev/null
+"$V" save "$RUN" mklint -- python3 -c 'import os; os.makedirs("mdl", exist_ok=True); open("mdl/.markdownlint.json", "w").write("{\"MD013\": {\"line_length\": 20}}\n"); open("mdl/doc.md", "w").write("# Doc\n\nThis line has thirty characters.\n"); open("long.md", "w").write("# Long\n\n" + "word " * 17 + "word\n"); os.makedirs("mdl/sub", exist_ok=True); open("mdl/sub/.markdownlint.yaml", "w").write("MD013:\n  line_length: 10\n"); open("mdl/sub/doc.md", "w").write("# Sub\n\nfifteen chars ok\n")' >/dev/null
 mdl='for _, d in ipairs(vim.diagnostic.get(0)) do if d.source == "markdownlint" then return true end end return false'
 ex "e mdl/doc.md"
 check lint-md-project-config "$mdl" 10 'local t = {} for _, d in ipairs(vim.diagnostic.get(0)) do t[#t + 1] = d.message end return table.concat(t, " | ")'
+# the nearest config wins: mdl/sub/.markdownlint.yaml (line_length 10) flags the 16-character line,
+# mdl/.markdownlint.json (line_length 20) above it would not
+ex "e mdl/sub/doc.md"
+check lint-md-nearest-config "$mdl" 10 'local t = {} for _, d in ipairs(vim.diagnostic.get(0)) do t[#t + 1] = d.message end return table.concat(t, " | ")'
 ex "e long.md"
 sleep 3 # markdownlint answered the file above within this time; long.md must stay without its warnings
 check lint-md-no-config "return not (function() $mdl end)()" 1 'local t = {} for _, d in ipairs(vim.diagnostic.get(0)) do t[#t + 1] = d.message end return table.concat(t, " | ")'

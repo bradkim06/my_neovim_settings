@@ -33,7 +33,7 @@ local nvim_lint = {
             group = vim.api.nvim_create_augroup("NvimLint", { clear = true }),
             callback = function(args)
                 if vim.bo[args.buf].filetype == "markdown" then
-                    local root = vim.fs.root(args.buf, markdownlint_configs)
+                    local root = vim.fs.root(args.buf, { markdownlint_configs }) -- 중첩 목록: 종류 상관없이 가장 가까운 폴더
                     if root then
                         require("lint").try_lint(nil, { cwd = root, ignore_errors = true })
                     end
