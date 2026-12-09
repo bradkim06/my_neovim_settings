@@ -55,8 +55,9 @@ nvim_lspconfig.config = function()
     })
 
     -- 포매터·린터도 없으면 설치 (conform_nvim.lua, nvim_lint.lua가 씀). 안 하면 새 컴퓨터에서
-    -- 마크다운을 열 때 markdownlint ENOENT 오류 창이 뜨고, python·sh·cmake·json 저장 포맷이 안 됨.
-    -- 화면 없는 nvim(--headless)에서는 설치하지 않음: 설치 도중 끝나 버림 (mason-lspconfig와 같음)
+    -- 마크다운을 열 때 markdownlint ENOENT 오류 창이 뜨고, :checkhealth conform에 포매터 6개가 없다고 나옴.
+    -- 화면 없는 nvim(--headless)에서는 설치하지 않음: 설치 도중 끝나 버림 (mason-lspconfig와 같음).
+    -- 실패는 알림으로 띄움: 린터는 ignore_errors라 없어도 조용하므로 (nvim_lint.lua)
     local tools = { "cmakelang", "markdownlint", "prettier", "prettierd", "ruff", "shfmt", "stylua" }
     local registry = require("mason-registry")
     registry.refresh(vim.schedule_wrap(function()
@@ -64,9 +65,21 @@ nvim_lspconfig.config = function()
             return
         end
         for _, name in ipairs(tools) do
-            local pkg = registry.get_package(name)
-            if not pkg:is_installed() and not pkg:is_installing() then
-                pkg:install()
+            local ok, pkg = pcall(registry.get_package, name)
+            if not ok then
+                vim.notify(
+                    "[mason] 패키지 목록에 " .. name .. " 없음 (오프라인이거나 이름이 바뀜)",
+                    vim.log.levels.WARN
+                )
+            elseif not pkg:is_installed() and not pkg:is_installing() then
+                pkg:install(
+                    {},
+                    vim.schedule_wrap(function(success)
+                        if not success then
+                            vim.notify("[mason] " .. name .. " 설치 실패 (:MasonLog 참고)", vim.log.levels.ERROR)
+                        end
+                    end)
+                )
             end
         end
     end))
