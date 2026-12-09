@@ -5,7 +5,7 @@
 
 - **Neovim**: 0.11 이상 (`vim.lsp.config` / `vim.lsp.enable`, `winborder` 사용)
 - **Leader 키**: `,` (`<leader>`와 `<localleader>` 모두)
-- **컬러스킴**: kanagawa-wave (catppuccin, tokyonight도 설치됨)
+- **컬러스킴**: kanagawa-wave
 - **주 사용 언어**: C/C++(Zephyr `west`, Arduino ESP32-C3), Python, Lua, CMake, Shell, Markdown
 
 ## 구조
