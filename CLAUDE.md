@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+Before starting any task in this repo, read `.claude/skills/jskim06-mode/SKILL.md` and follow it.
+
 Behavioral guidelines to reduce common LLM coding mistakes.
 Merge with project-specific instructions as needed.
 
