@@ -1,7 +1,7 @@
--- Loaded with --cmd before the config. Records wall-clock times at UIEnter and
+-- Loaded with --cmd before the config. Records monotonic times at UIEnter and
 -- after every VeryLazy handler has run, plus lazy.nvim's own numbers, then quits.
 local res = vim.g.bench_res
-local function now_ms() -- CLOCK_MONOTONIC, same clock as bench-start's t0 (WSL can step the wall clock)
+local function now_ms() -- CLOCK_MONOTONIC, same clock as bench's t0 (WSL can step the wall clock)
   return vim.uv.hrtime() / 1e6
 end
 local t_ui
